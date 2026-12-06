@@ -22,7 +22,8 @@ function fakeElement(id, value = "") {
 }
 
 // fields: initial element values by id, e.g. { lower: "C" }. search: location.search.
-export function loadScripts(files, { fields = {}, search = "" } = {}) {
+// globals: extra globals for the sandbox, e.g. { TextDecoder }.
+export function loadScripts(files, { fields = {}, search = "", globals = {} } = {}) {
   const elements = new Map();
   const document = {
     getElementById(id) {
@@ -33,7 +34,7 @@ export function loadScripts(files, { fields = {}, search = "" } = {}) {
   };
   const history = { replaceState(_s, _t, url) { window.location.search = url; } };
   const window = { location: { search } };
-  const context = vm.createContext({ document, window, history, URLSearchParams, console });
+  const context = vm.createContext({ document, window, history, URLSearchParams, console, ...globals });
 
   for (const f of files) {
     vm.runInContext(readFileSync(new URL(f, PUBLIC), "utf8"), context, { filename: f });

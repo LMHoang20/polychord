@@ -1,12 +1,13 @@
 # TonyPoly 🎹
 
-A free, browser-based playground for jazz harmony. No accounts, no tracking, no build step: plain HTML, CSS and JavaScript, with recorded classical instruments (piano, harpsichord, organ, harp, guitar, strings, violin, cello, flute, oboe, clarinet, French horn) played through the Web Audio API.
+A free, browser-based playground for jazz harmony (and a guitar tab player). No accounts, no tracking, no build step: plain HTML, CSS and JavaScript, with recorded classical instruments (piano, harpsichord, organ, harp, guitar, strings, violin, cello, flute, oboe, clarinet, French horn) played through the Web Audio API.
 
 | Tool | What it does |
 | --- | --- |
 | **Polychord Analyzer** | Decodes two stacked chords into an upper structure (e.g. D over C → Cmaj13(#11)), or encodes an interpretation back into a polychord. Shows the pitch-class set, a scale hint and ranked chord interpretations, and plays everything back. |
 | **Modulation** | Ear training for key changes. Generates a diatonic progression (8 chords for 2 keys, 16 for 3) that moves through 2–3 keys, optionally with a melody of chord tones, plays it, and grades your transcription. Enharmonic spellings and common quality spellings are accepted. |
 | **Randomizer** | Random practice prompts (notes, scales, frets, or any custom list). The setup lives in the URL, so you can bookmark or share it. |
+| **Tab Player** | Open a MusicXML score (`.musicxml`, `.xml` or zipped `.mxl`) or paste a plain-text tab. It's turned into guitar tab and played on an animated guitar neck: finger dots, the hand shifting position, strings vibrating, right-hand p-i-m-a plucks. Tuning, capo, tempo, speed, looping, metronome, note-by-note stepping, and "copy as text tab". |
 
 ## TonyMony (sister site)
 
@@ -59,7 +60,7 @@ The tests need Node 22 or later and have no dependencies:
 npm test
 ```
 
-They load the real browser scripts from `public/js/` into a sandbox with a minimal fake DOM, so they test what actually ships: the music-theory core, polychord decode/encode, modulation generation and answer checking, and the Randomizer's handling of shared URL configs.
+They load the real browser scripts from `public/js/` into a sandbox with a minimal fake DOM, so they test what actually ships: the music-theory core, polychord decode/encode, modulation generation and answer checking, the Randomizer's handling of shared URL configs, and the Tab Player's MusicXML reader, fret search and text-tab parser.
 
 ## Project layout
 
@@ -72,12 +73,23 @@ public/            everything that gets deployed
   js/theory.js     music-theory core (no DOM, no audio)
   js/audio.js      Web Audio playback (instrument samples, synth fallback) and small DOM helpers
   js/<page>.js     page logic
+  js/musicxml.js   MusicXML / .mxl reader: parts, voices, ties, repeats, tempo, TAB staves (no DOM)
+  js/tab.js        fret assignment, fingering, text tab in/out, tempo timeline (no DOM)
+  js/guitar.js     tab rendering (SVG) and the animated guitar (canvas)
+  js/tabplayer.js  Tab Player page: loading, settings, playback scheduling
+  assets/tabs/     Tab Player examples
 test/              node:test suites + a script loader
 vercel.json        hosting config: output dir and security headers (CSP etc.)
 bot/               issue bot that runs in Docker with Claude Code (not deployed)
 ```
 
-The scripts are classic `<script>` tags that share globals, in this load order: `theory.js` → `audio.js` → page script.
+The scripts are classic `<script>` tags that share globals, in this load order: `theory.js` → `audio.js` → page script. The Tab Player adds `musicxml.js` → `tab.js` → `guitar.js` before its page script.
+
+### How the Tab Player picks frets
+
+When a file has its own tab (a TAB staff, or `<string>`/`<fret>` marks) and you keep its tuning, those positions are used as they are. Otherwise every note is placed by a search over all the ways to play each chord (a Viterbi search): notes that still ring keep their strings, a chord never needs more than four fingers (the index finger may bar the lowest fret), and the cost favours staying in one hand position, few and short shifts, open strings and lower frets. String numbers and fingerings written in the score are followed where possible. Guitar music written in a plain treble clef is assumed to sound an octave lower (change it with **Octave**), and notes outside the guitar's range move by octaves, with a warning.
+
+Plain-text tabs get their rhythm from the spacing: inside each bar, notes are placed in time like they're spaced in the text (rounded to 16ths), using the time signature you choose. String names (`e B G D A E`, `D A D G B e`, 4-string bass, 7-string) set the tuning.
 
 ## Deployment
 
