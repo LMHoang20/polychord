@@ -1,0 +1,16 @@
+---
+// The instrument picker, built from audio.js's list so the two can't drift.
+// multi: also offer "Multi-Instruments" (a random instrument per note).
+import { INSTRUMENTS } from "../scripts/shared/audio.js";
+
+const INSTRUMENT_LABELS = {
+  piano: "Piano", harpsichord: "Harpsichord", organ: "Organ", harp: "Harp",
+  guitar: "Classical guitar", strings: "Strings", violin: "Violin", cello: "Cello",
+  flute: "Flute", oboe: "Oboe", clarinet: "Clarinet", horn: "French horn",
+};
+const { multi = false, id = "optInstrument" } = Astro.props;
+---
+<select id={id} data-change="setInstrument">
+  {INSTRUMENTS.map(name => <option value={name}>{INSTRUMENT_LABELS[name] || name}</option>)}
+  {multi && <option value="multi">Multi-Instruments</option>}
+</select>

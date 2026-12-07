@@ -1,17 +1,19 @@
 # TonyPoly 🎹
 
-A free, browser-based playground for jazz harmony (and a guitar tab player). No accounts, no tracking, no build step: plain HTML, CSS and JavaScript, with recorded classical instruments (piano, harpsichord, organ, harp, guitar, strings, violin, cello, flute, oboe, clarinet, French horn) played through the Web Audio API.
+Free music tools that run in the browser, gathered on one site: **[tonypoly.vercel.app](https://tonypoly.vercel.app)**. No accounts, no ads, no tracking. Playback uses recorded instruments (piano, harpsichord, organ, harp, guitar, strings, violin, cello, flute, oboe, clarinet, French horn) through the Web Audio API. Every page has a light and a dark theme and a language picker (English, Vietnamese, Chinese, Japanese, Korean, Thai, French, Spanish, Russian; a project not yet translated into a language shows in English).
 
-| Tool | What it does |
-| --- | --- |
-| **Polychord Analyzer** | Decodes two stacked chords into an upper structure (e.g. D over C → Cmaj13(#11)), or encodes an interpretation back into a polychord. Shows the pitch-class set, a scale hint and ranked chord interpretations, and plays everything back. |
-| **Modulation** | Ear training for key changes. Generates a diatonic progression (8 chords for 2 keys, 16 for 3) that moves through 2–3 keys, optionally with a melody of chord tones, plays it, and grades your transcription. Enharmonic spellings and common quality spellings are accepted. |
-| **Randomizer** | Random practice prompts (notes, scales, frets, or any custom list). The setup lives in the URL, so you can bookmark or share it. |
-| **Tab Player** | Open a MusicXML score (`.musicxml`, `.xml` or zipped `.mxl`) or paste a plain-text tab. It's turned into guitar tab and played on an animated guitar neck: finger dots, the hand shifting position, strings vibrating, right-hand p-i-m-a plucks. Tuning, capo, tempo, speed, looping, metronome, note-by-note stepping, and "copy as text tab". |
+| Project | URL | What it does |
+| --- | --- | --- |
+| **Polychord Analyzer** | `/projects/polychord` | Decodes two stacked chords into an upper structure (e.g. D over C → Cmaj13(#11)), or encodes an interpretation back into a polychord. Shows the pitch-class set, a scale hint and ranked chord interpretations, and plays everything back. |
+| **Modulation** | `/projects/modulation` | Ear training for key changes. Generates a diatonic progression (8 chords for 2 keys, 16 for 3) that moves through 2–3 keys, optionally with a melody of chord tones, plays it, and grades your transcription. Enharmonic spellings and common quality spellings are accepted. |
+| **Multinotes** | `/projects/multinotes` | Plays up to 10 notes at once (C3–C6); you count how many of each note name you heard, whatever the octave. |
+| **Randomizer** | `/projects/randomizer` | Random practice prompts (notes, scales, frets, or any custom list). The setup lives in the URL, so you can bookmark or share it. |
+| **TonyMony** | `/projects/harmony` | A checker and helper for 4-part SATB harmony (details below). |
+| **Tab Player** | `/projects/tabs` | Open a MusicXML score (`.musicxml`, `.xml` or zipped `.mxl`) or paste a plain-text tab. It's turned into guitar tab and played on an animated guitar neck: finger dots, the hand shifting position, strings vibrating, right-hand p-i-m-a plucks. Tuning, capo, tempo, speed, looping, metronome, note-by-note stepping, and "copy as text tab". |
 
-## TonyMony (sister site)
+The old addresses (`/polychord.html`, `/tabs`, …) redirect to the new ones. TonyMony used to be its own site at tonymony.vercel.app; it now lives at `/projects/harmony`.
 
-`tonymony/` is a second site, deployed as its own Vercel project: a checker and helper for 4-part SATB harmony. Same approach: plain HTML, CSS and JavaScript, no build step.
+### TonyMony
 
 | Section | What it does |
 | --- | --- |
@@ -20,70 +22,63 @@ A free, browser-based playground for jazz harmony (and a guitar tab player). No 
 
 Roman numerals cover triads and sevenths with figures (6, 64, 7, 65, 43, 42), °/ø/+, extensions and alterations (V9, V13, V7#11, V7b9), mixture (bVI, iv), secondary chords (V65/V, vii°7/ii), N6, It+6, Fr+6, Ger+6 and Cad64, in major, natural/harmonic/melodic minor, harmonic major and the church modes. In extended chords the 5th, 9th and 11th may be left out unless altered (V7#11 needs its 11th); the 13th is always needed. Extended chords are inverted with a dash and a figure (V11-6 has the 3rd in the bass, V11-64 the 5th, V9-42 the 7th). Letter-name symbols (C+, Cdim7, Dm7b5, E7#11, G13), with an optional slash bass note that is one of the chord's tones (C/E, G7/F), can be typed in place of a numeral.
 
-```
-tonymony/
-  vercel.json      its own hosting config (output dir public/, CSP)
-  public/
-    index.html     the whole app (two tabs, light/dark)
-    js/theory.js   spelled pitches, intervals, keys, scales, Roman numerals (no DOM)
-    js/score.js    score model and timing (no DOM)
-    js/checker.js  the voice-leading rules (no DOM)
-    js/harmonizer.js  voicing search (no DOM)
-    js/render.js   SVG engraving with the Bravura music font
-    js/editor.js   the clickable staff, toolbar and keyboard input
-    js/audio.js    piano playback
-    js/app.js      page wiring
-    js/i18n.js     language picker (en, vi, zh, th, fr, es, ru) for the menu, headings, Results (messages and counts) and Donate page
-    donate.html    Donate page (bank details; QR image goes in assets/donate-qr.png)
-  test/            node:test suites (run by npm test)
-```
-
-Run it with `npm run dev:mony`, or `python3 -m http.server -d tonymony/public 8000`.
-
 ## Running locally
 
-Any static file server works. The site lives in `public/`:
+Node 22.23 or later:
 
 ```sh
-npm run dev               # serves public/ at http://localhost:3000
-# or
-python3 -m http.server -d public 8000
+npm install
+npm run dev        # http://localhost:4321, reloads as you edit
+npm run build      # the static site, in dist/
+npm run preview    # serve dist/
 ```
 
-Opening the HTML files directly via `file://` mostly works too. Only the Randomizer's URL persistence needs a server.
-
 ## Tests
-
-The tests need Node 22 or later and have no dependencies:
 
 ```sh
 npm test
 ```
 
-They load the real browser scripts from `public/js/` into a sandbox with a minimal fake DOM, so they test what actually ships: the music-theory core, polychord decode/encode, modulation generation and answer checking, the Randomizer's handling of shared URL configs, and the Tab Player's MusicXML reader, fret search and text-tab parser.
+The tests need no install and no build: Node imports the real modules from `src/scripts/` (with a minimal fake DOM where a page's code needs one), so they test what ships. They cover the music-theory cores, polychord decode/encode, modulation generation and answer checking, the Randomizer's handling of shared URL configs, the Tab Player's MusicXML reader, fret search and text-tab parser, TonyMony's rules, harmonizer, engraving and translations, the shared language picker, and the site structure (every project has a page, old URLs redirect, no inline handlers).
 
-## Project layout
+## How it's built
+
+The site is built with [Astro](https://astro.build) into plain static files: one HTML page per route, with each page's scripts and styles bundled. There is no server code and no front-end framework at runtime; the tools are plain JavaScript.
 
 ```
-public/            everything that gets deployed
-  *.html           one page per tool, plus donate.html and 404.html
-  css/styles.css   shared styles
-  assets/instruments/<name>/<midi>.mp3
-                   instrument recordings, one every 3 semitones from C2 to C7
-  js/theory.js     music-theory core (no DOM, no audio)
-  js/audio.js      Web Audio playback (instrument samples, synth fallback) and small DOM helpers
-  js/<page>.js     page logic
-  js/musicxml.js   MusicXML / .mxl reader: parts, voices, ties, repeats, tempo, TAB staves (no DOM)
-  js/tab.js        fret assignment, fingering, text tab in/out, tempo timeline (no DOM)
-  js/guitar.js     tab rendering (SVG) and the animated guitar (canvas)
-  js/tabplayer.js  Tab Player page: loading, settings, playback scheduling
-  assets/tabs/     Tab Player examples
-test/              node:test suites + a script loader
-vercel.json        hosting config: output dir and security headers (CSP etc.)
-bot/               issue bot that runs in Docker with Claude Code (not deployed)
+src/
+  site.js              the site's name and its projects: nav menu, home page and page titles are built from it
+  layouts/Base.astro   every page's frame: <head>, nav, footer, theme and language scripts
+  components/          Nav, Footer, PageHeader, ProjectCard/ProjectGrid, InstrumentSelect
+  pages/               index (home), projects (all projects), donate, 404
+  pages/projects/      one page per project: polychord, modulation, multinotes, randomizer, harmony, tabs
+  scripts/shared/      used by every project
+    audio.js           Web Audio playback: recorded instruments, synth fallback, chords, sequences, stop
+    i18n.js            language picker; site strings; addTranslations() for a project's own
+    chrome.js          theme toggle and Projects menu (runs on every page)
+    dom.js             $, val, pulse, esc, and bindActions (data-click / data-change / … instead of onclick)
+    donate.js          Donate page
+  scripts/jazz/        theory.js (pitch-class chords, no DOM), polychord.js, modulation.js, multinotes.js, randomizer.js
+  scripts/harmony/     TonyMony: theory, score, checker, harmonizer (no DOM); render (SVG engraving), editor, playback, i18n, app
+  scripts/tabs/        musicxml.js and tab.js (no DOM), guitar.js (tab SVG and animated guitar canvas), player.js
+  styles/global.css    theme tokens (light and dark) and the shared components
+  styles/jazz.css, tabs.css, harmony.css   one per project family
+public/                copied as is: favicons, manifest
+  assets/instruments/<name>/<midi>.mp3   one recording every 3 semitones from C2 to C7
+  assets/tabs/         Tab Player examples
+  fonts/Bravura.woff2  music font for TonyMony
+test/                  node:test suites (TonyMony's in test/harmony/)
+vercel.json            hosting: build, clean URLs, redirects from old URLs, security headers (CSP etc.)
+bot/                   issue bot that runs in Docker with Claude Code (not deployed)
 ```
 
-The scripts are classic `<script>` tags that share globals, in this load order: `theory.js` → `audio.js` → page script. The Tab Player adds `musicxml.js` → `tab.js` → `guitar.js` before its page script.
+Conventions:
+
+- **Modules.** Every script is an ES module with explicit imports. Logic modules don't touch the DOM, so tests import them directly. A project's page module exports `init()`, and its `.astro` page calls it from a bundled `<script>`.
+- **Events.** No inline `onclick=` handlers. Markup names an action (`data-click="decode"`, `data-change`, `data-input`, `data-keydown`) and the page maps names to functions with `bindActions()`, or wires elements with `addEventListener`.
+- **Styles.** Colours come only from the tokens in `global.css`, which have light and dark values, so every page follows the theme. TonyMony's rules are scoped under `.hm`.
+- **Strings.** English is written in the page. Elements with `data-i18n="key"` are translated from the site's or the project's dictionary.
+- **A new project:** add an entry to `src/site.js` (it then appears in the nav menu and on the home page), create `src/pages/projects/<slug>.astro` using `Base` with `project="<slug>"`, and put its scripts in `src/scripts/<slug>/`.
 
 ### How the Tab Player picks frets
 
@@ -93,16 +88,12 @@ Plain-text tabs get their rhythm from the spacing: inside each bar, notes are pl
 
 ## Deployment
 
-The site is hosted on Vercel as a static site. `vercel.json` serves `public/` as is and sets security headers. There is no build or install step.
+The site is one Vercel project. Vercel runs `astro build` and serves `dist/` (see `vercel.json`). Connecting the GitHub repo gives a preview deploy for every pull request and a production deploy from `main`. From the CLI:
 
 ```sh
 vercel          # preview
 vercel --prod   # production
 ```
-
-Connecting the GitHub repo to the Vercel project gives a preview deploy for every pull request and a production deploy from `main`.
-
-TonyMony is a second Vercel project on the same repo. In Vercel, choose **Add New → Project**, import this repository again, set **Root Directory** to `tonymony` and **Framework Preset** to *Other*, and leave the build and install commands empty. Its `tonymony/vercel.json` does the rest. The root `.vercelignore` keeps `tonymony/` out of TonyPoly's deploys. From the CLI: `cd tonymony && vercel --prod`.
 
 ## Issue bot
 
@@ -119,7 +110,7 @@ Either way:
 - **Check:** the bot replies with a link to the PR, where Vercel posts a preview link.
 - **Revise:** comment `/bot <what to change>` on the bot's PR.
 
-The AI only gets to read and edit files and run `npm test`. Only changes to `public/`, `test/` and `README.md` are kept (the Docker version also keeps `tonymony/public/` and `tonymony/test/`, so it can work on TonyMony too), and the AI never holds a GitHub token. Both versions read the allowlist from the `ISSUE_BOT_ALLOWLIST` repo variable.
+The AI only gets to read and edit files and run `npm test`. Only changes to `src/`, `public/`, `test/` and `README.md` are kept, and the AI never holds a GitHub token. The tests need no install, so the AI can run them; building the site is left to CI and the Vercel preview. Both versions read the allowlist from the `ISSUE_BOT_ALLOWLIST` repo variable.
 
 GitHub Actions setup (once):
 
@@ -134,10 +125,12 @@ The last command lets Actions open pull requests. Optionally set the `GEMINI_MOD
 
 ## Contributing
 
-Issues and pull requests are welcome. Please keep the zero-dependency, no-build approach, add tests for logic changes, and run `npm test` before opening a PR.
+Issues and pull requests are welcome. Please follow the conventions above, add tests for logic changes, and run `npm test` and `npm run build` before opening a PR.
 
 ## License
 
 Code: [MIT](LICENSE).
 
 Instrument recordings in `public/assets/instruments/`: Fluid R3 GM soundfont by Frank Wen, rendered by [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). See [CREDITS.txt](public/assets/instruments/CREDITS.txt).
+
+Music font in `public/fonts/`: [Bravura](https://github.com/steinbergmedia/bravura) by Steinberg, [SIL Open Font License](public/fonts/OFL.txt).

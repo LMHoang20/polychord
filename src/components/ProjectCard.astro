@@ -1,0 +1,16 @@
+---
+import { projectUrl } from "../site.js";
+const { project: p } = Astro.props;
+---
+<a class="project-card" href={projectUrl(p.slug)}>
+  <div class="project-top">
+    <div class="project-icon" aria-hidden="true">{p.icon}</div>
+    <div>
+      <h3 data-i18n={p.i18n}>{p.name}</h3>
+      <p class="project-kicker">{p.kicker}</p>
+    </div>
+  </div>
+  <p>{p.blurb}</p>
+  <ul class="project-tags">{p.tags.map(t => <li>{t}</li>)}</ul>
+  <span class="project-go">Open &rarr;</span>
+</a>

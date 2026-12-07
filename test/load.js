@@ -1,15 +1,13 @@
-// Loads the site's plain <script> files into a sandbox, the way a browser
-// would: one shared global scope, scripts run in order. A minimal fake DOM
-// covers what the page scripts touch at init time.
-import { readFileSync } from "node:fs";
-import vm from "node:vm";
+// Imports the site's ES modules (src/scripts/) the way a page would run them,
+// with a minimal fake DOM on globalThis covering what the page code touches.
+// No dependencies and no build: Node imports the real source files.
+const SRC = new URL("../src/scripts/", import.meta.url);
+let fresh = 0;
 
-const PUBLIC = new URL("../public/js/", import.meta.url);
-
-function fakeElement(id, value = "") {
+export function fakeElement(id, value = "") {
   const classes = new Set();
   return {
-    id, value, innerHTML: "", textContent: "", className: "", disabled: false,
+    id, value, innerHTML: "", textContent: "", className: "", disabled: false, hidden: false,
     style: {}, dataset: {},
     classList: {
       add: (...c) => c.forEach(x => classes.add(x)),
@@ -17,13 +15,13 @@ function fakeElement(id, value = "") {
       toggle: (c, on) => (on ?? !classes.has(c)) ? classes.add(c) : classes.delete(c),
       contains: c => classes.has(c),
     },
-    focus() {}, addEventListener() {}, appendChild() {},
+    focus() {}, addEventListener() {}, appendChild() {}, setAttribute() {}, closest: () => null,
   };
 }
 
 // fields: initial element values by id, e.g. { lower: "C" }. search: location.search.
-// globals: extra globals for the sandbox, e.g. { TextDecoder }.
-export function loadScripts(files, { fields = {}, search = "", globals = {} } = {}) {
+// globals: extra globals, e.g. { localStorage }.
+export function installDom({ fields = {}, search = "", globals = {} } = {}) {
   const elements = new Map();
   const document = {
     getElementById(id) {
@@ -31,20 +29,40 @@ export function loadScripts(files, { fields = {}, search = "", globals = {} } = 
       return elements.get(id);
     },
     createElement: tag => fakeElement(tag),
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    documentElement: { dataset: {}, lang: "en" },
+    addEventListener() {},
   };
-  const history = { replaceState(_s, _t, url) { window.location.search = url; } };
   const window = { location: { search } };
-  const context = vm.createContext({ document, window, history, URLSearchParams, console, ...globals });
+  const history = { replaceState(_s, _t, url) { window.location.search = url; } };
+  Object.assign(globalThis, { document, window, history, ...globals });
+  return document;
+}
 
-  for (const f of files) {
-    vm.runInContext(readFileSync(new URL(f, PUBLIC), "utf8"), context, { filename: f });
+// files: module paths under src/scripts/, e.g. ["shared/audio.js", "jazz/modulation.js"].
+// The last one is imported fresh, so its module state starts over, and its
+// init() runs like the page would run it (pass { init: false } to skip).
+// get(expr) evaluates an expression with every loaded module's exports in
+// scope (current values, so `export let` state reads live); data(expr) is a
+// plain JSON copy; el(id) is the fake element.
+export async function load(files, opts = {}) {
+  const document = installDom(opts);
+  const mods = [];
+  for (const [i, f] of files.entries()) {
+    const url = new URL(f, SRC).href + (i === files.length - 1 ? `?fresh=${fresh++}` : "");
+    mods.push(await import(url));
   }
-  // Top-level const/let live in the context's script scope, not on the global
-  // object, so read everything through an evaluated expression.
+  const page = mods.at(-1);
+  if (opts.init !== false && typeof page.init === "function") page.init();
+  const get = expr => {
+    const scope = Object.assign({}, ...mods);
+    return Function(...Object.keys(scope), `return (${expr});`)(...Object.values(scope));
+  };
   return {
-    get: expr => vm.runInContext(expr, context),
-    // Plain-data copy in this realm, so deepStrictEqual sees ordinary arrays/objects.
-    data: expr => JSON.parse(vm.runInContext(`JSON.stringify(${expr})`, context)),
+    mod: page,
+    get,
+    data: expr => JSON.parse(JSON.stringify(get(expr))),
     el: id => document.getElementById(id),
   };
 }

@@ -1,0 +1,64 @@
+---
+// Every page's frame: <head>, nav, main, footer and the shared chrome script.
+// Props:
+//   title        page title (the site name is appended); omit on the home page
+//   description  meta description (defaults to the site's)
+//   project      slug from site.js, for project pages (menu highlight, crumb)
+//   active       "home" | "projects" | "donate", for the other pages
+//   wide         a wider main column (Tab Player, TonyMony)
+//   bodyClass    extra class on <body>
+//   noindex      keep the page out of search results (404)
+// Slots: default (inside <main>), "head" (extra <head> tags), "after" (after <main>).
+import "../styles/global.css";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import { SITE } from "../site.js";
+
+const { title, description = SITE.description, project, active, wide = false, bodyClass, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} — music tools for the browser`;
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/"), SITE.url);
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content={description}>
+{noindex && <meta name="robots" content="noindex">}
+<meta name="theme-color" content="#f6f4ef">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content={SITE.name}>
+<meta property="og:title" content={fullTitle}>
+<meta property="og:description" content={description}>
+{!noindex && <link rel="canonical" href={canonical}>}
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<title>{fullTitle}</title>
+<script is:inline>
+  // Theme before first paint, so it doesn't flash: the saved choice (TonyMony's
+  // old key too), else the system setting.
+  try {
+    var t = localStorage.getItem("theme") || localStorage.getItem("tm-theme");
+    document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  } catch (e) { document.documentElement.dataset.theme = "dark"; }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<slot name="head" />
+</head>
+<body class={bodyClass}>
+<Nav project={project} active={active} />
+<main class:list={["app", { wide }]} id="main">
+  <slot />
+</main>
+<slot name="after" />
+<Footer />
+<script>
+  import { initChrome } from "../scripts/shared/chrome.js";
+  initChrome();
+</script>
+</body>
+</html>

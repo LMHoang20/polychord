@@ -1,7 +1,7 @@
 {
   "name": "tonypoly",
   "version": "1.0.0",
-  "description": "TonyPoly — browser-based jazz harmony tools: polychord analyzer, modulation ear-training, practice randomizer.",
+  "description": "TonyPoly — free music tools for the browser: polychord analyzer, ear training, SATB harmony checker (TonyMony) and guitar tab player.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -10,11 +10,15 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "npx --yes serve@14.2.4 public",
-    "dev:mony": "npx --yes serve@14.2.4 tonymony/public",
-    "test": "node --test 'test/*.test.js' 'tonymony/test/*.test.js'"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "devDependencies": {
+    "astro": "^7.4.14"
   }
 }

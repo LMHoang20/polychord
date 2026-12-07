@@ -16,8 +16,8 @@ const STATE_FILE = "/state/state.json";
 const REPO_DIR = "/state/repo";
 const WORK = "/work";
 const AGENT_UID = 10001; // matches the Dockerfile
-// TonyPoly is public/ and test/; TonyMony, the sister site, is under tonymony/.
-const ALLOWED = ["public", "test", "tonymony/public", "tonymony/test", "README.md"];
+// The site's source (src/), static files (public/), tests and the README.
+const ALLOWED = ["src", "public", "test", "README.md"];
 const CLAUDE_TIMEOUT_MS = 30 * 60 * 1000;
 const TEST_TIMEOUT_MS = 10 * 60 * 1000;
 const FIX_ATTEMPTS = 2; // extra Claude runs when the final test run fails
@@ -190,19 +190,22 @@ You already worked on this request in this folder, but \`npm test\` still fails.
 ${failingTests}
 \`\`\`
 ` : "";
-  return `You are making a change for a non-technical user who asked for it in a GitHub issue. This folder holds two static music websites:
-- TonyPoly, jazz-harmony tools (Polychord, Modulation, Randomizer, Multinotes): public/, tested in test/.
-- TonyMony, a 4-part SATB harmony checker and harmonizer: tonymony/public/, tested in tonymony/test/.
+  return `You are making a change for a non-technical user who asked for it in a GitHub issue. This folder holds TonyPoly, one music website with several projects, each a page under /projects/:
+- Polychord, Modulation, Multinotes and Randomizer (jazz harmony and ear training): src/pages/projects/<name>.astro, scripts in src/scripts/jazz/.
+- TonyMony, a 4-part SATB harmony checker and harmonizer (/projects/harmony): src/scripts/harmony/.
+- Tab Player, MusicXML or text tab played on an animated guitar (/projects/tabs): src/scripts/tabs/.
+- The home page, nav, footer, Donate page, theme and language picker are shared: src/pages/, src/layouts/, src/components/, src/site.js, src/scripts/shared/, src/styles/global.css.
+Tests are in test/ (TonyMony's in test/harmony/).
 
 Rules:
 - The request can hold the issue, the earlier conversation, what this branch already changes, and a latest message. When there is a latest message, act on it only. The rest is context: don't answer earlier questions again, and don't ask for details the user already gave.
 - If the user says something is broken on the preview link but fine on the live site, look first at what this branch already changes: that is the only difference between the two.
-- Work out from the request which site it is about and change only that site. If you can't tell, change nothing and ask.
-- Read README.md first and follow it: plain HTML, CSS and JavaScript, no dependencies, no build step, classic script tags that share globals.
-- Only edit files in public/, test/, tonymony/public/, tonymony/test/ and README.md. Changes anywhere else are thrown away.
+- Work out from the request which project it is about and change only that project, or the shared parts if the request is about the whole site. If you can't tell, change nothing and ask.
+- Read README.md first and follow it: Astro pages, plain JavaScript ES modules with explicit imports, no inline onclick handlers, colours only from the theme tokens in global.css (light and dark), no new dependencies.
+- Only edit files in src/, public/, test/ and README.md. Changes anywhere else are thrown away.
 - Keep the change as small as possible and match the style of the surrounding code.
 - Edit files with the Read, Edit and Write tools. The only shell commands allowed are \`npm test\` and \`node --test <file>\`, run exactly like that from this folder (no \`cd\`, pipes or other commands joined on); anything else is denied. A denied command doesn't mean tests can't run.
-- For logic changes, add or update tests in that site's test folder. Run \`npm test\` (it runs both sites' tests; \`node --test <file>\` runs one file) and fix any failures before you finish. Don't finish while tests fail.
+- For logic changes, add or update tests in test/. Run \`npm test\` (it runs every test; \`node --test <file>\` runs one file) and fix any failures before you finish. Don't finish while tests fail. The site can't be built here; CI and the preview link build it.
 - Files you can't create with Write, such as images, belong in your final message as something the maintainer needs to add.
 - There is no git here and you can't open a pull request; that happens after you finish.
 - If the request is unclear, impossible, or would need changes outside the allowed files, change nothing and explain what you need.

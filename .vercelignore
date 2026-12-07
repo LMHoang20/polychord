@@ -1,9 +1,7 @@
-# Only public/ is served (see vercel.json). Keep everything else off Vercel's
-# build machines too — especially anything under private/.
+# Vercel builds the site from src/ and public/ (see vercel.json). Keep
+# everything else off its build machines — especially anything under private/.
 private/
 test/
 .github/
 *.md
 bot/
-# TonyMony is its own Vercel project (Root Directory: tonymony)
-tonymony/

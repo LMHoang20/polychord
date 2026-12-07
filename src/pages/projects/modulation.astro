@@ -1,0 +1,68 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import InstrumentSelect from "../../components/InstrumentSelect.astro";
+import "../../styles/jazz.css";
+---
+<Base title="Modulation" project="modulation"
+  description="Ear training for key changes: transcribe a modulating 8- or 16-chord progression, with or without melody, and check your answer.">
+
+  <PageHeader icon="🔀" title="Modulation" titleKey="modTitle" subKey="modSub"
+    subtitle="Ear-training for key changes — listen to a modulating 8- or 16-chord progression and transcribe it." />
+
+  <section class="panel">
+    <h2 data-i18n="exercise">Exercise</h2>
+    <p class="hint" data-i18n="modHint">Generate a progression that moves through 2–3 keys (2 keys = 8 chords, 3 keys = 16 chords), then transcribe each chord below. Press <b>Play</b> to listen (browsers need a click to start audio).</p>
+    <div class="options-row">
+      <div>
+        <label for="optKeys" data-i18n="keys">Keys</label>
+        <select id="optKeys">
+          <option value="random">Random (2–3)</option>
+          <option value="2">2 keys</option>
+          <option value="3">3 keys</option>
+        </select>
+      </div>
+      <div>
+        <label for="optMode" data-i18n="mode">Mode</label>
+        <select id="optMode">
+          <option value="chords" selected>Only chords</option>
+          <option value="melody">With melody</option>
+        </select>
+      </div>
+      <div>
+        <label for="optTempo" data-i18n="tempo">Tempo</label>
+        <select id="optTempo">
+          <option value="1.25">Slow</option>
+          <option value="0.85" selected>Normal</option>
+          <option value="0.6">Fast</option>
+        </select>
+      </div>
+      <div>
+        <label for="optInstrument" data-i18n="instrument">Instrument</label>
+        <InstrumentSelect />
+      </div>
+    </div>
+    <div class="actions-row">
+      <button class="btn btn-primary" data-i18n="newEx" data-click="newExercise">🎲 New Exercise</button>
+      <button class="btn btn-teal" data-i18n="play" data-click="playExercise">▶ Play</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="transcription">Your Transcription</h2>
+    <p class="hint" data-i18n="transHint">Type each chord you hear — e.g. <b>C</b>, <b>Am</b>, <b>G7</b>, <b>Bdim</b>. Enharmonics (C# = Db) and quality spellings (m = min) are accepted. Use ▶ on a slot to replay a single chord; press Enter to move to the next.</p>
+    <div id="slots" class="slots"></div>
+    <div class="actions-row">
+      <button class="btn btn-primary" data-i18n="check" data-click="checkAnswers">Check Answers</button>
+      <button class="btn btn-ghost" data-i18n="reveal" data-click="revealAnswers">Reveal</button>
+    </div>
+    <div id="score" class="score"></div>
+    <div id="tally" class="score">0 / 0 questions correct</div>
+    <div id="keyplan" class="keyplan"></div>
+  </section>
+
+  <script>
+    import { init } from "../../scripts/jazz/modulation.js";
+    init();
+  </script>
+</Base>

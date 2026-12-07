@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { loadScripts } from "./load.js";
+import { load } from "./load.js";
 
-const t = loadScripts(["theory.js"]);
+const t = await load(["jazz/theory.js"]);
 const call = (fn, ...args) => t.get(fn)(...args);
 
-test("parseChord returns pitch classes for each quality", () => {
+test("parseChord returns pitch classes for each quality", async () => {
   assert.deepEqual([...call("parseChord", "C")], [0, 4, 7]);
   assert.deepEqual([...call("parseChord", "Dm")], [2, 5, 9]);
   assert.deepEqual([...call("parseChord", "G7")], [7, 11, 2, 5]);
@@ -14,17 +14,17 @@ test("parseChord returns pitch classes for each quality", () => {
   assert.deepEqual([...call("parseChord", "x")], []);
 });
 
-test("enharmonic roots map to the same pitch class", () => {
+test("enharmonic roots map to the same pitch class", async () => {
   assert.equal(call("getChordRoot", "C#"), call("getChordRoot", "Db"));
   assert.equal(call("getChordRoot", "A#m7"), call("getChordRoot", "Bbm7"));
   assert.equal(call("getChordRoot", "H"), null);
 });
 
-test("parseDirectNotes de-duplicates and skips unknown tokens", () => {
+test("parseDirectNotes de-duplicates and skips unknown tokens", async () => {
   assert.deepEqual([...call("parseDirectNotes", "C E G C# Db zz")], [0, 4, 7, 1]);
 });
 
-test("detectUpperStructure covers every mapped interval", () => {
+test("detectUpperStructure covers every mapped interval", async () => {
   const US = t.get("UPPER_STRUCTURES");
   for (const k of Object.keys(US)) {
     const r = call("detectUpperStructure", 0, +k);
@@ -37,12 +37,12 @@ test("detectUpperStructure covers every mapped interval", () => {
   assert.equal(call("detectUpperStructure", null, 2), null);
 });
 
-test("SUFFIX_TO_INTERVAL is the exact inverse of UPPER_STRUCTURES", () => {
+test("SUFFIX_TO_INTERVAL is the exact inverse of UPPER_STRUCTURES", async () => {
   const US = t.get("UPPER_STRUCTURES"), inv = t.get("SUFFIX_TO_INTERVAL");
   for (const k of Object.keys(US)) assert.equal(inv[US[k][0]], +k);
 });
 
-test("analyzeRoot names and scores a C major 7", () => {
+test("analyzeRoot names and scores a C major 7", async () => {
   const r = call("analyzeRoot", 0, [0, 4, 7, 11]);
   assert.equal(r.name, "Cmaj7");
   assert.equal(r.intervals, "1 3 5 7");

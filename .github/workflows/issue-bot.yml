@@ -131,11 +131,11 @@ jobs:
               }
             }
           prompt: |-
-            You are making a change to TonyPoly, a static jazz-harmony website, for a non-technical user who asked for it in a GitHub issue.
+            You are making a change to TonyPoly, a music website with several projects (Polychord, Modulation, Multinotes, Randomizer, TonyMony, Tab Player), for a non-technical user who asked for it in a GitHub issue.
 
             Rules:
-            - Read README.md first and follow it: plain HTML, CSS and JavaScript in public/, no dependencies, no build step, classic script tags that share globals.
-            - Only edit files in public/, test/ and README.md. Changes anywhere else are thrown away.
+            - Read README.md first and follow it: Astro pages in src/pages/, plain JavaScript ES modules in src/scripts/ with explicit imports, no inline onclick handlers, colours only from the theme tokens in src/styles/global.css, no new dependencies.
+            - Only edit files in src/, public/, test/ and README.md. Changes anywhere else are thrown away.
             - Keep the change as small as possible and match the style of the surrounding code.
             - For logic changes, add or update tests in test/. Run `npm test` and fix any failures before you finish.
             - Do not run git or try to open a pull request; that happens after you finish.
@@ -156,7 +156,7 @@ jobs:
         env:
           SUMMARY: ${{ steps.gemini.outputs.summary }}
         run: |
-          git add -A -- public test README.md
+          git add -A -- src public test README.md
           git diff --cached --binary --no-renames > "$RUNNER_TEMP/changes.patch"
           printf '%s\n' "$SUMMARY" > "$RUNNER_TEMP/summary.md"
           if [ -s "$RUNNER_TEMP/changes.patch" ]; then echo changed=true; else echo changed=false; fi >> "$GITHUB_OUTPUT"
@@ -214,8 +214,8 @@ jobs:
         run: |
           patch=$RUNNER_TEMP/bot/changes.patch
           # The patch was built where Gemini ran, so check it again here.
-          if git apply --numstat "$patch" | cut -f3 | grep -v -E '^(public/|test/|README\.md$)'; then
-            echo "::error::The patch touches files outside public/, test/ and README.md"
+          if git apply --numstat "$patch" | cut -f3 | grep -v -E '^(src/|public/|test/|README\.md$)'; then
+            echo "::error::The patch touches files outside src/, public/, test/ and README.md"
             exit 1
           fi
           git apply --index "$patch"

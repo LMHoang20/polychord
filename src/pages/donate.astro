@@ -1,0 +1,34 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE } from "../site.js";
+---
+<Base title="Support" active="donate" description="Support TonyPoly and help keep these music tools free.">
+  <header class="page-head">
+    <div class="logo" aria-hidden="true">♥</div>
+    <h1 data-i18n="donateTitle">Support TonyPoly</h1>
+    <p class="subtitle" data-i18n="donateSub">If these tools help your playing and harmony studies, you can chip in to keep them free and growing. Thank you! 🙏</p>
+  </header>
+
+  <section class="panel donate-panel">
+    <div class="qr-frame">
+      <img src="/assets/donate-qr.png" width="240" height="240"
+           alt="VietQR bank-transfer code — ACB, NGUYEN SONG TOAN, account 16002667">
+    </div>
+    <div class="donate-info">
+      <h2 data-i18n="scan">Scan to donate</h2>
+      <p class="hint" data-i18n="scanHint">Open any Vietnamese banking app (VietQR / napas 247), scan the code, and the transfer fills in automatically — or send manually:</p>
+      <div class="bank-rows">
+        <div class="kv"><span class="k" data-i18n="bank">Bank</span><span class="v">ACB · Asia Commercial Bank</span></div>
+        <div class="kv"><span class="k" data-i18n="acctName">Account name</span><span class="v">NGUYEN SONG TOAN</span></div>
+        <div class="kv"><span class="k" data-i18n="acctNo">Account number</span><span class="v"><code id="acctNo" class="acct">16002667</code></span></div>
+      </div>
+      <button type="button" class="btn btn-primary" data-click="copyAcct" data-i18n="copy">Copy account number</button>
+      <p class="hint"><span data-i18n="feedback">Feedback? Email</span> <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+    </div>
+  </section>
+
+  <script>
+    import { init } from "../scripts/shared/donate.js";
+    init();
+  </script>
+</Base>

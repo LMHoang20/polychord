@@ -1,0 +1,82 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import InstrumentSelect from "../../components/InstrumentSelect.astro";
+import "../../styles/jazz.css";
+---
+<Base title="Polychord Analyzer" project="polychord"
+  description="Decode two chords into an upper structure, or encode an interpretation back into a polychord — with pitch-class sets, scale hints and audio playback.">
+
+  <PageHeader icon="🎹" title="Polychord Analyzer"
+    subtitle="Decode chords into an upper structure — or encode one back into a polychord. Hear it all play." />
+
+  <div class="workspace">
+    <!-- Left: inputs → Decode -->
+    <div class="col">
+      <section class="panel">
+        <h2>Polychord Input</h2>
+        <p class="hint">Two chords (e.g. C, Dm, G7, Fmaj7). Press ▶ to hear each — or both stacked.</p>
+        <div class="options-row">
+          <div>
+            <label for="optInstrument">Instrument</label>
+            <InstrumentSelect />
+          </div>
+        </div>
+        <div class="chord-grid">
+          <div>
+            <label for="lower">Lower Chord</label>
+            <div class="input-row">
+              <input id="lower" value="C">
+              <button class="play-btn" data-click="playLower" title="Play lower chord" aria-label="Play lower chord">▶</button>
+            </div>
+          </div>
+          <div>
+            <label for="upper">Upper Chord</label>
+            <div class="input-row">
+              <input id="upper" value="D">
+              <button class="play-btn" data-click="playUpper" title="Play upper chord" aria-label="Play upper chord">▶</button>
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-teal play-poly" data-click="playPolychord">🔊 Play Polychord</button>
+      </section>
+
+      <section class="panel">
+        <h2>Direct Notes Input</h2>
+        <p class="hint">Or type raw notes to analyze directly (overrides the chords above).</p>
+        <textarea id="directNotes" rows="1" placeholder="C D E F# G A" aria-label="Notes"></textarea>
+      </section>
+
+      <div id="validationMsg" class="validation-msg"></div>
+      <button id="decodeBtn" class="btn btn-primary decode-btn" data-click="decode">Decode &rarr;</button>
+    </div>
+
+    <!-- Right: Upper Structure ← Encode -->
+    <div class="col">
+      <section class="panel us-panel">
+        <h2>Upper Structure</h2>
+        <p class="hint"><b>Decode</b> reads the chords on the left. Or type an interpretation here and <b>Encode</b> to build the polychord.</p>
+
+        <label for="interp">Interpretation</label>
+        <input id="interp" list="interpList" value="Cmaj13(#11)" placeholder="e.g. Cmaj13(#11)" autocomplete="off" spellcheck="false">
+        <datalist id="interpList"></datalist>
+
+        <div id="usDisplay" class="us-display"></div>
+
+        <div class="us-actions">
+          <button class="btn btn-teal" data-click="playPolychord" title="Play the polychord">▶ Play</button>
+          <button id="encodeBtn" class="btn btn-teal encode-btn" data-click="encode">&larr; Encode</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <p class="flow-hint">Decode → detect · ← Encode build &nbsp;|&nbsp; go back and forth between the two</p>
+
+  <div id="result"></div>
+
+  <script>
+    import { init } from "../../scripts/jazz/polychord.js";
+    init();
+  </script>
+</Base>

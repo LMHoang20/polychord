@@ -1,0 +1,35 @@
+---
+// The top bar: brand, current project, Home, the Projects menu, Donate,
+// language and theme. Built from site.js, so a new project only needs an entry there.
+import { SITE, PROJECTS, projectUrl, project as find } from "../site.js";
+
+const { project, active } = Astro.props;
+const current = project && find(project);
+---
+<nav class="nav" aria-label="Main">
+  <div class="nav-inner">
+    <a class="nav-brand" href="/">
+      <span class="nav-logo" aria-hidden="true">🎹</span>
+      <span>{SITE.name}</span>
+      {current && <span class="nav-crumb" data-i18n={current.i18n}>{current.short}</span>}
+    </a>
+    <a href="/" class:list={["nav-link", { active: active === "home" }]} data-i18n="home">Home</a>
+    <details class:list={["nav-menu", { active: Boolean(current) || active === "projects" }]}>
+      <summary data-i18n="projects">Projects</summary>
+      <ul class="nav-menu-list">
+        {PROJECTS.map(p => (
+          <li>
+            <a href={projectUrl(p.slug)} class:list={{ active: p.slug === project }} aria-current={p.slug === project ? "page" : undefined}>
+              <span class="pm-icon" aria-hidden="true">{p.icon}</span>
+              <span class="pm-name" data-i18n={p.i18n}>{p.name}</span>
+              <span class="pm-sub">{p.kicker}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+    <a href="/donate" class:list={["nav-link", "nav-donate", { active: active === "donate" }]} data-i18n="donate">♥ Donate</a>
+    <select id="langSelect" class="nav-select" aria-label="Language"><option value="en">English</option></select>
+    <button type="button" id="themeBtn" class="theme-btn" aria-label="Switch theme">☾</button>
+  </div>
+</nav>

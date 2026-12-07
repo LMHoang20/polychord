@@ -1,0 +1,10 @@
+---
+// A project page's centred heading: icon, title and one-line subtitle.
+// titleKey / subKey: optional i18n keys for the title and subtitle.
+const { icon, title, subtitle, titleKey, subKey } = Astro.props;
+---
+<header class="page-head">
+  <div class="logo" aria-hidden="true">{icon}</div>
+  <h1 data-i18n={titleKey}>{title}</h1>
+  {subtitle && <p class="subtitle" data-i18n={subKey} set:html={subtitle} />}
+</header>
