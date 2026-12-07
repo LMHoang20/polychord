@@ -1,0 +1,35 @@
+---
+import { languagePaths } from "../../i18n/languages.js";
+export const getStaticPaths = languagePaths;
+import Base from "../../layouts/Base.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import DonateQR from "../../components/DonateQR.astro";
+import { SITE } from "../../site.js";
+import { pageI18n } from "../../i18n/index.js";
+const { t } = pageI18n(Astro);
+---
+<Base title={t("support")} active="donate" strings={["site"]} description={t("donateDesc")}>
+  <PageHeader icon="heart" title={t("donateTitle")} subtitle={t("donateSub")} />
+
+  <section class="panel donate-panel">
+    <div class="qr-frame">
+      <DonateQR label={`${t("qrLabel")} — ACB, NGUYEN SONG TOAN, ${t("acctNo")} 16002667`} />
+    </div>
+    <div class="donate-info">
+      <h2>{t("scan")}</h2>
+      <p class="hint">{t("scanHint")}</p>
+      <div class="bank-rows">
+        <div class="kv"><span class="k">{t("bank")}</span><span class="v">ACB · Asia Commercial Bank</span></div>
+        <div class="kv"><span class="k">{t("acctName")}</span><span class="v">NGUYEN SONG TOAN</span></div>
+        <div class="kv"><span class="k">{t("acctNo")}</span><span class="v"><code id="acctNo" class="acct">16002667</code></span></div>
+      </div>
+      <button type="button" class="btn btn-primary" data-click="copyAcct">{t("copy")}</button>
+      <p class="hint"><span>{t("feedback")}</span> <a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+    </div>
+  </section>
+
+  <script>
+    import { init } from "../../scripts/shared/donate.js";
+    init();
+  </script>
+</Base>

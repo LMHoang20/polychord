@@ -4,10 +4,10 @@
    ============================================================ */
 
 .tp-page {
-  --tab-bg: color-mix(in srgb, var(--panel) 92%, var(--ink) 3%);
-  --tab-line: color-mix(in srgb, var(--ink) 28%, transparent);
-  --tab-bar: color-mix(in srgb, var(--ink) 45%, transparent);
-  --tab-stem: color-mix(in srgb, var(--ink) 55%, transparent);
+  --tab-bg: color-mix(in srgb, var(--panel) 92%, var(--text-primary) 3%);
+  --tab-line: color-mix(in srgb, var(--text-primary) 28%, transparent);
+  --tab-bar: color-mix(in srgb, var(--text-primary) 45%, transparent);
+  --tab-stem: color-mix(in srgb, var(--text-primary) 55%, transparent);
 }
 
 /* The open bar: a button, the examples, and a line of help. Drop a file anywhere. */
@@ -17,9 +17,9 @@
 .tp-open .tp-status:empty { display: none; }
 @media (pointer: coarse) { .tp-drop-tip { display: none; } }   /* no dragging files on touch */
 body.tp-dragging .tp-open { outline: 2px dashed var(--accent); outline-offset: 4px; background: var(--accent-line); }
-.tp-examples { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tp-examples { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tp-examples .chip { padding: 7px 12px; font-size: 13px; }
-.tp-status { color: var(--muted); font-size: 14px; }
+.tp-status { color: var(--text-secondary); font-size: 14px; }
 .tp-status.tp-error { color: var(--err); }
 
 .tp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
@@ -38,6 +38,7 @@ body.tp-dragging .tp-open { outline: 2px dashed var(--accent); outline-offset: 4
   overflow-x: auto; margin: 12px -6px 4px; border-radius: 14px;
   background: radial-gradient(800px 260px at 50% 50%, var(--accent-soft), transparent 70%);
 }
+:root[data-look="plain"] .tp-guitar-wrap { background: none; }
 .tp-guitar-wrap canvas { display: block; }
 .tp-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 16px; }
 .tp-key {
@@ -54,17 +55,17 @@ body.tp-dragging .tp-open { outline: 2px dashed var(--accent); outline-offset: 4
 .tab-line { stroke: var(--tab-line); stroke-width: 1; }
 .tab-bar { stroke: var(--tab-bar); stroke-width: 1.2; }
 .tab-end { stroke-width: 3; }
-.tab-name { fill: var(--muted); font: 600 11px "Space Grotesk", sans-serif; text-anchor: middle; }
-.tab-num { fill: var(--muted); opacity: .8; font: 600 10px "Space Grotesk", sans-serif; }
-.tab-sig { fill: var(--accent-text); font: 700 17px "Space Grotesk", sans-serif; text-anchor: middle; }
+.tab-name { fill: var(--text-secondary); font: 600 11px "Space Grotesk", sans-serif; text-anchor: middle; }
+.tab-num { fill: var(--text-tertiary); font: 600 10px "Space Grotesk", sans-serif; }
+.tab-sig { fill: var(--text-accent); font: 700 17px "Space Grotesk", sans-serif; text-anchor: middle; }
 .tn-bg { fill: var(--tab-bg); }
-.tn-txt { fill: var(--ink-strong); font: 700 12px "Space Grotesk", sans-serif; text-anchor: middle; }
-.tn.on .tn-bg { fill: var(--play); }
-.tn.on .tn-txt { fill: var(--play-ink); }
+.tn-txt { fill: var(--text-strong); font: 700 12px "Space Grotesk", sans-serif; text-anchor: middle; }
+.tn.on .tn-bg { fill: var(--play); stroke: var(--play-strong); stroke-width: 1; }
+.tn.on .tn-txt { fill: var(--text-on-play); }
 .tab-stem, .tab-beam { stroke: var(--tab-stem); stroke-width: 1.2; fill: none; }
 .tab-beam { stroke-width: 2.6; }
 .tab-dot { fill: var(--tab-stem); }
-.tab-playhead { fill: var(--play); opacity: .85; filter: drop-shadow(0 0 4px rgba(45, 212, 191, .8)); }
+.tab-playhead { fill: var(--play-strong); opacity: .85; filter: drop-shadow(0 0 4px var(--play-glow)); }
 .tab-loop-bar { fill: var(--accent-soft); }
 
 .tp-transport {
@@ -78,22 +79,22 @@ body.tp-dragging .tp-open { outline: 2px dashed var(--accent); outline-offset: 4
 }
 .tp-btn {
   width: 40px; height: 40px; border-radius: 11px; border: 1px solid var(--border);
-  background: var(--tint-2); color: var(--ink-strong); font-size: 15px; cursor: pointer;
+  background: var(--tint-2); color: var(--text-strong); font-size: 15px; cursor: pointer;
   display: grid; place-items: center; transition: background .15s, transform .15s;
 }
 .tp-btn:hover { background: var(--tint-3); }
 .tp-btn:active { transform: scale(.94); }
 .tp-play {
-  width: 48px; height: 48px; border: none; color: var(--play-ink); font-size: 18px;
-  background: linear-gradient(135deg, var(--play), var(--play-2)); box-shadow: 0 6px 18px rgba(6, 182, 212, .35);
+  width: 48px; height: 48px; border: none; color: var(--text-on-play); font-size: 18px;
+  background: var(--fill-play); box-shadow: inset 0 0 0 1px var(--play-edge), 0 6px 18px var(--play-glow);
 }
-.tp-play:hover { background: linear-gradient(135deg, var(--play), var(--play-2)); filter: brightness(1.1); }
+.tp-play:hover { background: var(--fill-play); filter: brightness(1.1); }
 .tp-seek { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 2px; padding: 0 6px; }
-.tp-seek input { width: 100%; padding: 0; accent-color: var(--play); background: none; border: none; box-shadow: none; }
-.tp-pos { font: 600 12px "Space Grotesk", sans-serif; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tp-seek input { width: 100%; padding: 0; accent-color: var(--play-strong); background: none; border: none; box-shadow: none; }
+.tp-pos { font: 600 12px "Space Grotesk", sans-serif; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .tp-inline {
   display: flex; align-items: center; gap: 6px; margin: 0;
-  text-transform: none; letter-spacing: normal; font-size: 13px; font-weight: 600; color: var(--muted);
+  text-transform: none; letter-spacing: normal; font-size: 13px; font-weight: 600; color: var(--text-secondary);
 }
 .tp-inline input[type=number] { width: 56px; padding: 7px 8px; font-size: 13px; border-radius: 9px; }
 .tp-loop.off { opacity: .45; }

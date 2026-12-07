@@ -1,0 +1,107 @@
+---
+import { languagePaths } from "../../../i18n/languages.js";
+export const getStaticPaths = languagePaths;
+import Base from "../../../layouts/Base.astro";
+import PageHeader from "../../../components/PageHeader.astro";
+import "../../../styles/harmony.css";
+import { pageI18n } from "../../../i18n/index.js";
+const { t } = pageI18n(Astro, ["site", "harmony"]);
+---
+<Base title={`${t("harmony")} — ${t("harmonyKicker")}`} project="harmony" wide strings={["harmony", "harmonyMessages"]}>
+  <link slot="head" rel="preload" href="/fonts/Bravura.woff2" as="font" type="font/woff2" crossorigin>
+
+  <div class="hm">
+    <PageHeader icon="harmony" title={t("harmony")}
+      subtitle={t("harmonySub")} />
+
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button type="button" role="tab" id="tab-check" data-tab="check" aria-controls="panel-check">{t("tabCheck")}</button>
+      <button type="button" role="tab" id="tab-harmonize" data-tab="harmonize" aria-controls="panel-harmonize">{t("tabHarm")}</button>
+    </div>
+
+    <section id="panel-check" role="tabpanel" aria-labelledby="tab-check" hidden>
+      <header class="intro">
+        <h2>{t("checkTitle")}</h2>
+        <p>{t("checkIntro")}</p>
+      </header>
+
+      <div class="card">
+        <div id="checkEditor"></div>
+        <div class="bar">
+          <button type="button" id="checkPlay" class="btn btn-teal btn-small play">{t("play")}</button>
+          <label class="field inline"><span class="field-label">{t("tempo")}</span><input id="checkBpm" type="number" min="30" max="200" value="72" aria-label={t("bpmAria")}></label>
+          <span class="spacer"></span>
+          <button type="button" id="checkExample" class="btn btn-ghost btn-small">{t("example")}</button>
+          <button type="button" id="checkClear" class="btn btn-ghost btn-small">{t("clear")}</button>
+        </div>
+        <details class="help">
+          <summary>{t("howTo")}</summary>
+          <ul>
+            <li set:html={t("howAdd")} />
+            <li set:html={t("howChange")} />
+            <li set:html={t("howChordInput")} />
+            <li set:html={t("howSwitch")} />
+          </ul>
+        </details>
+      </div>
+
+      <div class="card results" id="checkResults" aria-live="polite">
+        <div class="results-head">
+          <h2>{t("results")}</h2>
+          <div id="checkSummary" class="summary"></div>
+        </div>
+        <ul id="issueList" class="issues"></ul>
+        <details id="chordBox" class="chords" hidden>
+          <summary>{t("howChords")}</summary>
+          <ul id="chordList"></ul>
+        </details>
+        <details class="rules">
+          <summary>{t("rulesSum")}</summary>
+          <ul>
+            <li set:html={t("rulesErr")} />
+            <li set:html={t("rulesWarn")} />
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section id="panel-harmonize" role="tabpanel" aria-labelledby="tab-harmonize" hidden>
+      <header class="intro">
+        <h2>{t("harmTitle")}</h2>
+        <p>{t("harmIntro")}</p>
+      </header>
+
+      <div class="card">
+        <div class="bar top">
+          <div class="field">
+            <span class="field-label">{t("giving")}</span>
+            <div class="seg" id="givenSeg" role="group" aria-label={t("givenAria")}>
+              <button type="button" class="tool" data-v="S">{t("melody")}</button>
+              <button type="button" class="tool" data-v="B">{t("bass")}</button>
+            </div>
+          </div>
+          <p id="givenHint" class="muted small hint"></p>
+        </div>
+        <div id="harmEditor"></div>
+        <div class="bar">
+          <button type="button" id="harmGo" class="btn btn-primary btn-small">{t("harmonize")}</button>
+          <label class="field inline"><span class="field-label">{t("answers")}</span>
+            <select id="answerCount" aria-label={t("answersAria")}><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
+          </label>
+          <label class="field inline"><span class="field-label">{t("tempo")}</span><input id="harmBpm" type="number" min="30" max="200" value="72" aria-label={t("bpmAria")}></label>
+          <span class="spacer"></span>
+          <button type="button" id="harmExample" class="btn btn-ghost btn-small">{t("example")}</button>
+          <button type="button" id="harmClear" class="btn btn-ghost btn-small">{t("clear")}</button>
+        </div>
+      </div>
+
+      <ul id="harmProblems" class="problems card" hidden></ul>
+      <div id="answers" class="answers"></div>
+    </section>
+  </div>
+
+  <script>
+    import { init } from "../../../scripts/harmony/app.js";
+    init();
+  </script>
+</Base>

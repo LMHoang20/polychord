@@ -1,13 +1,15 @@
 ---
 import { SITE } from "../site.js";
+import { pageI18n } from "../i18n/index.js";
+const { t } = pageI18n(Astro);
 ---
 <footer class="foot">
   <div class="foot-inner">
-    <p>{SITE.name} · <span data-i18n="footFree">Free, no ads, no tracking.</span></p>
+    <p>{SITE.name} · {t("footFree")}</p>
     <p>
-      <a href={SITE.repo} data-i18n="footSource">Source code</a>{" · "}
-      Instruments: <a href="/assets/instruments/CREDITS.txt">FluidR3 GM</a> (CC BY 3.0){" · "}
-      Music font: <a href="/fonts/OFL.txt">Bravura</a> (SIL OFL){" · "}
+      <a href={SITE.repo}>{t("footSource")}</a>{" · "}
+      {t("footInstruments")}: <a href="/assets/instruments/CREDITS.txt">FluidR3 GM</a> (CC BY 3.0){" · "}
+      {t("footFont")}: <a href="/fonts/OFL.txt">Bravura</a> (SIL OFL){" · "}
       <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
     </p>
   </div>

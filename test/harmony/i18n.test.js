@@ -1,33 +1,27 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { load, setGlobals } from "./load.js";
+import { load } from "./load.js";
+import { LOCALES, strings } from "../../src/i18n/index.js";
+import { LANGUAGES } from "../../src/i18n/languages.js";
+import { trMsg, trPos } from "../../src/scripts/harmony/messages.js";
 
-// A one-element page, so the shared picker can switch languages.
-const el = { dataset: { i18n: "tabCheck" }, innerHTML: "Check my work" };
-setGlobals({ document: { documentElement: {}, querySelectorAll: () => [el] } });
-const shared = await import("../../src/scripts/shared/i18n.js");
-const mony = await import("../../src/scripts/harmony/i18n.js");
-mony.registerTranslations();
-const use = lang => shared.applyLanguage(lang);
+// The strings the Harmony Checker page embeds for its scripts, in one language.
+const dict = lang => strings(lang, ["harmony", "harmonyMessages"]);
+const translated = Object.keys(LOCALES).filter(l => LOCALES[l].harmonyMessages);
 
-test("i18n: every Harmony Checker language has the same keys as Vietnamese", () => {
-  const keys = Object.keys(mony.I18N.vi).sort();
-  for (const lang of Object.keys(mony.I18N)) assert.deepEqual(Object.keys(mony.I18N[lang]).sort(), keys, lang);
-  for (const lang of Object.keys(mony.I18N_WORDS)) assert.ok(mony.I18N[lang], `${lang} has words but no strings`);
-});
-
-test("i18n: Harmony Checker's languages are offered by the site's picker", () => {
-  for (const lang of Object.keys(mony.I18N)) assert.ok(shared.LANGUAGES[lang], lang);
-  assert.deepEqual(Object.keys(mony.I18N).sort(), ["es", "fr", "ru", "th", "vi", "zh"]);
-});
-
-test("i18n: the page's strings switch with the site's picker", () => {
-  use("fr");
-  assert.equal(el.innerHTML, "Vérifier mon travail");
-  use("ja");                                   // no Harmony Checker strings: English
-  assert.equal(el.innerHTML, "Check my work");
-  use("en");
-  assert.equal(el.innerHTML, "Check my work");
+test("i18n: Harmony Checker languages have the page and its messages, with the same keys", () => {
+  assert.deepEqual(translated.sort(), ["es", "fr", "ja", "ko", "ru", "th", "vi", "zh"]);
+  // Plural keys count once, whatever forms the language has ("nErr_one", "nErr_few"… are "nErr").
+  const base = dict => [...new Set(Object.keys(dict).map(k => k.replace(/_(zero|one|two|few|many|other)$/, "")))].sort();
+  const keys = ns => base(LOCALES.vi[ns]);
+  for (const lang of Object.keys(LANGUAGES)) {
+    const L = LOCALES[lang];
+    assert.equal(Boolean(L.harmonyMessages), lang !== "en" && Boolean(L.harmony), `${lang}: page strings and messages go together`);
+    if (!L.harmonyMessages) continue;
+    assert.deepEqual(base(L.harmony), keys("harmony"), lang);
+    assert.deepEqual(Object.keys(L.harmonyMessages).sort(), keys("harmonyMessages"), lang);
+    assert.deepEqual(Object.keys(L.harmonyMessages.terms).sort(), Object.keys(LOCALES.vi.harmonyMessages.terms).sort(), lang);
+  }
 });
 
 test("i18n: every checker message is translated in every language", () => {
@@ -42,25 +36,20 @@ test("i18n: every checker message is translated in every language", () => {
     "All four parts move up together. Move at least one part the other way for independent lines.",
     "All four parts move down together. Move at least one part the other way for independent lines.");
   assert.ok(msgs.length > 5);
-  for (const lang of Object.keys(mony.I18N)) {
-    use(lang);
+  for (const lang of translated) {
     for (const m of msgs) {
-      const t = mony.trMsg(m);
+      const t = trMsg(m, dict(lang));
       assert.notEqual(t, m, `${lang}: ${m}`);
       assert.ok(!/\$\d|undefined/.test(t), `${lang}: ${t}`);
     }
   }
-  use("vi");
-  assert.equal(mony.trMsg("The Alto part is empty."), "Bè Alto đang trống.");
-  assert.equal(mony.trPos("bar 2, beat 3"), "ô nhịp 2, phách 3");
-  use("en");
+  assert.equal(trMsg("The Alto part is empty.", dict("vi")), "Bè Alto đang trống.");
+  assert.equal(trPos("bar 2, beat 3", dict("vi")), "ô nhịp 2, phách 3");
 });
 
 test("i18n: English, and languages without Harmony Checker strings, leave results as written", () => {
-  for (const lang of ["en", "ja", "ko"]) {
-    use(lang);
-    assert.equal(mony.trMsg("The Alto part is empty."), "The Alto part is empty.");
-    assert.equal(mony.trPos("bar 2, beat 3"), "bar 2, beat 3");
+  for (const lang of ["en", "xx"]) {   // "xx": a language with no strings at all
+    assert.equal(trMsg("The Alto part is empty.", dict(lang)), "The Alto part is empty.");
+    assert.equal(trPos("bar 2, beat 3", dict(lang)), "bar 2, beat 3");
   }
-  use("en");
 });

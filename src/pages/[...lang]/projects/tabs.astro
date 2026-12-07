@@ -1,14 +1,17 @@
 ---
-import Base from "../../layouts/Base.astro";
-import PageHeader from "../../components/PageHeader.astro";
-import { FINGER_COLORS } from "../../scripts/tabs/guitar.js";
-import "../../styles/tabs.css";
+import { languagePaths } from "../../../i18n/languages.js";
+export const getStaticPaths = languagePaths;
+import Base from "../../../layouts/Base.astro";
+import PageHeader from "../../../components/PageHeader.astro";
+import { pageI18n } from "../../../i18n/index.js";
+const { t } = pageI18n(Astro);
+import { FINGER_COLORS } from "../../../scripts/tabs/guitar.js";
+import "../../../styles/tabs.css";
 ---
-<Base title="Tab Player" project="tabs" wide bodyClass="tp-page"
-  description="Open a MusicXML score, turn it into guitar tab, and watch an animated guitar play it.">
+<Base title={t("tabs")} project="tabs" wide bodyClass="tp-page">
 
-  <PageHeader icon="tabs" title="Tab Player" titleKey="tabs"
-    subtitle="Open a MusicXML score. It's turned into guitar tab and played on an animated guitar." />
+  <PageHeader icon="tabs" title={t("tabs")}
+    subtitle={t("tabsSub")} />
 
   <section class="panel tp-open">
     <button class="btn btn-primary" id="openBtn">Open MusicXML…</button>
@@ -72,7 +75,7 @@ import "../../styles/tabs.css";
   </section>
 
   <script>
-    import { init } from "../../scripts/tabs/player.js";
+    import { init } from "../../../scripts/tabs/player.js";
     init();
   </script>
 

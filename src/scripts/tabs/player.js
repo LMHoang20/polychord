@@ -415,7 +415,7 @@ export function init(){
   if(bar&&typeof ResizeObserver!=="undefined"){
     new ResizeObserver(()=>document.documentElement.style.setProperty("--tp-bar",bar.offsetHeight+"px")).observe(bar);
   }
-  document.addEventListener("themechange",()=>{ guitarView.resize(); settleUntil=performance.now()+200; });
+  for(const ev of ["themechange","lookchange"]) document.addEventListener(ev,()=>{ guitarView.resize(); settleUntil=performance.now()+200; });
 
   $("openBtn").addEventListener("click",()=>$("srcFile").click());
   $("srcFile").addEventListener("change",e=>{ const f=e.target.files[0]; if(f) loadFile(f); e.target.value=""; });

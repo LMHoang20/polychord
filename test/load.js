@@ -21,7 +21,8 @@ export function fakeElement(id, value = "") {
 
 // fields: initial element values by id, e.g. { lower: "C" }. search: location.search.
 // globals: extra globals, e.g. { localStorage }.
-export function installDom({ fields = {}, search = "", globals = {} } = {}) {
+// strings: the page's embedded strings (Base.astro's #i18n-strings), e.g. strings("en", ["modulation"]).
+export function installDom({ fields = {}, search = "", globals = {}, strings } = {}) {
   const elements = new Map();
   const document = {
     getElementById(id) {
@@ -36,6 +37,7 @@ export function installDom({ fields = {}, search = "", globals = {} } = {}) {
   };
   const window = { location: { search } };
   const history = { replaceState(_s, _t, url) { window.location.search = url; } };
+  if (strings) document.getElementById("i18n-strings").textContent = JSON.stringify(strings);
   Object.assign(globalThis, { document, window, history, ...globals });
   return document;
 }

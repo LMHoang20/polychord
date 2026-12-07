@@ -22,29 +22,29 @@
   padding: 5px; border-radius: 14px;
 }
 .hm .tabs [role=tab] {
-  border: 0; background: none; color: var(--muted); font: 600 15px "Inter", sans-serif;
+  border: 0; background: none; color: var(--text-secondary); font: 600 15px "Inter", sans-serif;
   padding: 9px 18px; border-radius: 10px; cursor: pointer; transition: color .15s, background .15s;
 }
-.hm .tabs [role=tab]:hover { color: var(--ink-strong); }
+.hm .tabs [role=tab]:hover { color: var(--text-strong); }
 .hm .tabs [role=tab][aria-selected=true] {
-  color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: var(--shadow-accent);
+  color: var(--text-on-accent); background: var(--fill-accent); box-shadow: var(--shadow-accent);
 }
-.hm .intro h2 { font: 700 26px/1.2 "Space Grotesk", sans-serif; letter-spacing: -.01em; margin: 0 0 6px; color: var(--ink-strong); }
-.hm .intro p { color: var(--muted); margin: 0 0 18px; max-width: 760px; }
+.hm .intro h2 { font: 700 26px/1.2 "Space Grotesk", sans-serif; letter-spacing: -.01em; margin: 0 0 6px; color: var(--text-strong); }
+.hm .intro p { color: var(--text-secondary); margin: 0 0 18px; max-width: 760px; }
 
 /* ---------- Cards and bars ---------- */
 .hm .card { padding: 18px; margin-bottom: 16px; }
 .hm .card h2 { margin: 0; }
-.hm .card h3 { font: 600 18px "Space Grotesk", sans-serif; margin: 0; color: var(--ink-strong); }
+.hm .card h3 { font: 600 18px "Space Grotesk", sans-serif; margin: 0; color: var(--text-strong); }
 .hm .bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
 .hm .bar.top { margin: 0 0 12px; }
 .hm .spacer { flex: 1; }
 .hm .hint { margin: 0; font-size: 14px; }
-.hm .btn.play.on { background: var(--accent-soft); color: var(--ink); box-shadow: none; outline: 1px solid var(--accent); }
+.hm .btn.play.on { background: var(--accent-soft); color: var(--text-primary); box-shadow: none; outline: 1px solid var(--accent); }
 
 /* ---------- Compact controls ---------- */
 .hm .field { display: inline-flex; align-items: center; gap: 8px; margin: 0; text-transform: none; letter-spacing: normal; }
-.hm .field-label { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: none; letter-spacing: normal; }
+.hm .field-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); text-transform: none; letter-spacing: normal; }
 /* Selects get the site's compact size (global.css); the small inputs match it. */
 .hm input[type=number], .hm input[type=text] {
   width: auto; font: 500 14px "Inter", sans-serif; border-radius: 10px; padding: 7px 11px;
@@ -54,18 +54,21 @@
 
 .hm .seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 11px; }
 .hm .tool {
-  border: 0; background: none; color: var(--ink); cursor: pointer; border-radius: 8px;
+  border: 0; background: none; color: var(--text-primary); cursor: pointer; border-radius: 8px;
   min-width: 36px; height: 36px; padding: 0 8px; font: 600 14px "Inter", sans-serif;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
 }
 .hm .tool:hover { background: var(--accent-soft); }
-.hm .tool.on { background: var(--accent); color: var(--accent-ink); }
+.hm .tool.on { background: var(--accent); color: var(--text-on-accent); }
 .hm .tool:disabled { opacity: .35; cursor: default; background: none; }
 .hm .tool.smufl { font-family: "Bravura", serif; font-size: 26px; line-height: 1; padding-top: 2px; }
+/* A note with a stem sits on its notehead with the stem rising above it: move it
+   down so the whole glyph, not just the head, is centred in the button. */
+.hm .tool.smufl.stem { padding-top: calc(2px + .69em); }
 .hm .tool.dot { font-size: 26px; line-height: 1; }
 .hm .tool.smufl.acc { font-size: 24px; padding-top: 6px; }
 .hm .tool.voice span { font-weight: 500; font-size: 13px; }
-.hm .tool.voice:not(.on) span { color: var(--muted); }
+.hm .tool.voice:not(.on) span { color: var(--text-secondary); }
 
 /* ---------- Editor ---------- */
 .hm .editor { display: flex; flex-direction: column; gap: 10px; }
@@ -80,9 +83,9 @@
 }
 .hm .ed-chips { display: flex; flex-direction: column; gap: 5px; }
 .hm .chip-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.hm .chip-label { width: 84px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.hm .chip-label { width: 84px; font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
 .hm .chip {
-  font: 500 14px Georgia, "Times New Roman", serif; color: var(--ink);
+  font: 500 14px Georgia, "Times New Roman", serif; color: var(--text-primary);
   background: var(--panel); border: 1px solid var(--border); border-radius: 7px;
   padding: 3px 9px; transition: none;
 }
@@ -98,23 +101,24 @@
 }
 .hm .ed-staff.over-note, .hm .ed-staff.over-num { cursor: pointer; }
 .hm .ed-svg { line-height: 0; }
-.hm .ed-status { min-height: 21px; margin: 0; font-size: 14px; color: var(--muted); }
+.hm .ed-status { min-height: 21px; margin: 0; font-size: 14px; color: var(--text-secondary); }
 .hm .num-input {
-  position: absolute; display: none; width: 110px; z-index: 2;
-  font: 17px Georgia, "Times New Roman", serif; padding: 4px 8px;
+  position: absolute; display: none; width: 60px; z-index: 2;   /* editor.js sets the width to the beat's column */
+  font: 17px Georgia, "Times New Roman", serif; padding: 4px 5px;
   border: 2px solid var(--accent); border-radius: 8px; box-shadow: var(--shadow);
+  background-color: var(--panel);   /* solid: it sits over the staff and its own + */
 }
 .hm .num-input.open { display: block; }
 .hm .num-input.invalid { border-color: var(--err); }
 
 /* ---------- Score SVG ---------- */
-.hm svg.score { display: block; color: var(--ink); user-select: none; -webkit-user-select: none; }
+.hm svg.score { display: block; color: var(--text-primary); user-select: none; -webkit-user-select: none; }
 .hm svg.score .g { font-family: "Bravura"; font-size: 40px; fill: currentColor; }
 .hm svg.score line { stroke: currentColor; }
 .hm svg.score line.staff { stroke: var(--staff); }
-.hm svg.score .mnum { font: 500 11px "Inter", sans-serif; fill: var(--muted); }
-.hm svg.score .note.active { color: var(--ink); }
-.hm svg.score.editing .note:not(.active) { color: color-mix(in srgb, var(--ink) 68%, var(--panel)); }
+.hm svg.score .mnum { font: 500 11px "Inter", sans-serif; fill: var(--text-secondary); }
+.hm svg.score .note.active { color: var(--text-primary); }
+.hm svg.score.editing .note:not(.active) { color: color-mix(in srgb, var(--text-primary) 68%, var(--panel)); }
 .hm svg.score .note.warn { color: var(--warn) !important; }
 .hm svg.score .note.err { color: var(--err) !important; }
 .hm svg.score .note.sel { color: var(--accent) !important; }
@@ -123,7 +127,7 @@
 .hm svg.score .num .fig { font: 600 11.5px "Inter", sans-serif; font-variant-numeric: tabular-nums; }
 .hm svg.score .num.err { fill: var(--err); }
 .hm svg.score .num.sel, .hm svg.score .num-add.sel { fill: var(--accent); }
-.hm svg.score .num-add { font: 600 16px "Inter", sans-serif; fill: var(--muted); opacity: .45; }
+.hm svg.score .num-add { font: 600 16px "Inter", sans-serif; fill: var(--text-tertiary); opacity: .7; }
 .hm svg.score .cursor { fill: var(--accent-soft); }
 .hm svg.score .ghost { color: var(--accent); opacity: .55; pointer-events: none; }
 .hm svg.score .ghost-label { font: 600 11px "Inter", sans-serif; fill: var(--accent); }
@@ -135,7 +139,7 @@
 .hm .badge.ok { background: var(--ok-soft); color: var(--ok); }
 .hm .badge.err { background: var(--err-soft); color: var(--err); }
 .hm .badge.warn { background: var(--warn-soft); color: var(--warn); }
-.hm .sum-empty { color: var(--muted); font-size: 14px; }
+.hm .sum-empty { color: var(--text-secondary); font-size: 14px; }
 .hm .issues { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .hm .issue {
   display: grid; grid-template-columns: auto auto 1fr; gap: 4px 10px; align-items: baseline;
@@ -147,17 +151,17 @@
 .hm .issue .lvl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
 .hm .issue.error .lvl { color: var(--err); }
 .hm .issue.warn .lvl { color: var(--warn); }
-.hm .issue.info .lvl { color: var(--muted); }
-.hm .issue .where, .hm .chords .where { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.hm .issue.info .lvl { color: var(--text-secondary); }
+.hm .issue .where, .hm .chords .where { font-size: 12.5px; color: var(--text-secondary); white-space: nowrap; }
 .hm details { margin-top: 12px; }
-.hm details summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--muted); }
+.hm details summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text-secondary); }
 .hm details ul { padding-left: 20px; margin: 8px 0 0; font-size: 14px; }
 .hm details li { margin-bottom: 4px; }
 .hm .chords ul { list-style: none; padding: 0; }
 .hm .chords b { font-family: Georgia, serif; font-weight: 400; font-size: 16px; }
 .hm .chords .bad { color: var(--err); }
-.hm .help ul, .hm .rules ul { color: var(--muted); }
-.hm .help b { color: var(--ink); }
+.hm .help ul, .hm .rules ul { color: var(--text-secondary); }
+.hm .help b { color: var(--text-primary); }
 
 /* ---------- Answers ---------- */
 .hm .problems { list-style: none; color: var(--err); background: var(--err-soft); border-color: var(--err); box-shadow: none; }

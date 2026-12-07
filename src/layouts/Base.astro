@@ -1,49 +1,70 @@
 ---
 // Every page's frame: <head>, nav, main, footer and the shared chrome script.
+// The language comes from the page's [...lang] route (English when there is none).
 // Props:
 //   title        page title (the site name is appended); omit on the home page
-//   description  meta description (defaults to the site's)
+//   description  meta description (defaults to the project's, else the site's)
 //   project      slug from site.js, for project pages (menu highlight, crumb)
 //   active       "home" | "projects" | "donate", for the other pages
 //   wide         a wider main column (Tab Player, Harmony Checker)
 //   bodyClass    extra class on <body>
 //   noindex      keep the page out of search results (404)
+//   strings      namespaces (src/i18n/) the page's scripts read at run time
 // Slots: default (inside <main>), "head" (extra <head> tags), "after" (after <main>).
 import "../styles/global.css";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
-import { SITE } from "../site.js";
+import { SITE, project as findProject } from "../site.js";
+import { pageI18n, runtimeJson, LANGUAGES, DEFAULT_LANG } from "../i18n/index.js";
+import { localeUrl, splitLocale } from "../i18n/languages.js";
 
-const { title, description = SITE.description, project, active, wide = false, bodyClass, noindex = false } = Astro.props;
-const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} — music tools for the browser`;
-const canonical = new URL(Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/"), SITE.url);
+const { title, project, active, wide = false, bodyClass, noindex = false, strings = [] } = Astro.props;
+const { lang, t } = pageI18n(Astro);
+const description = Astro.props.description ?? (project ? t(`${findProject(project).i18n}Desc`) : t("siteDesc"));
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} — ${t("siteTagline")}`;
+// The language-neutral path of this page ("/projects/tabs"), and its URL in each language.
+const { path } = splitLocale(Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "") || "/");
+const abs = l => new URL(localeUrl(l, path), SITE.url).href;
 ---
 <!DOCTYPE html>
-<html lang="en">
+<html lang={lang}>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content={description}>
 {noindex && <meta name="robots" content="noindex">}
-<meta name="theme-color" content="#f6f4ef">
+<meta name="theme-color" content="#f4f4ec">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content={SITE.name}>
 <meta property="og:title" content={fullTitle}>
 <meta property="og:description" content={description}>
-{!noindex && <link rel="canonical" href={canonical}>}
+{!noindex && <link rel="canonical" href={abs(lang)}>}
+{!noindex && Object.keys(LANGUAGES).map(l => <link rel="alternate" hreflang={l} href={abs(l)}>)}
+{!noindex && <link rel="alternate" hreflang="x-default" href={abs(DEFAULT_LANG)}>}
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <title>{fullTitle}</title>
+{lang === DEFAULT_LANG && !noindex && (
+  <script is:inline define:vars={{ langs: Object.keys(LANGUAGES).filter(l => l !== DEFAULT_LANG) }}>
+    // A visitor who picked another language before goes to this page in it.
+    try {
+      var l = localStorage.getItem("lang");
+      if (langs.indexOf(l) >= 0) location.replace("/" + l + (location.pathname === "/" ? "" : location.pathname) + location.search + location.hash);
+    } catch (e) { /* storage blocked: stay in English */ }
+  </script>
+)}
 <script is:inline>
-  // Theme before first paint, so it doesn't flash: the saved choice (the old TonyMony
-  // site's key too), else the system setting.
+  // Theme and look before first paint, so they don't flash: the saved theme (the old
+  // TonyMony site's key too), else the system setting; the plain look if it was chosen.
   try {
     var t = localStorage.getItem("theme") || localStorage.getItem("tm-theme");
     document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    if (localStorage.getItem("look") === "plain") document.documentElement.dataset.look = "plain";
   } catch (e) { document.documentElement.dataset.theme = "dark"; }
 </script>
+{strings.length > 0 && <script is:inline type="application/json" id="i18n-strings" set:html={runtimeJson(lang, strings)} />}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">

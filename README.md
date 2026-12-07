@@ -1,6 +1,6 @@
 # TonyPoly 🎹
 
-Free music tools that run in the browser, gathered on one site: **[tonypoly.vercel.app](https://tonypoly.vercel.app)**. No accounts, no ads, no tracking. Playback uses recorded instruments (piano, harpsichord, organ, harp, guitar, strings, violin, cello, flute, oboe, clarinet, French horn) through the Web Audio API. Every page has a light and a dark theme and a language picker (English, Vietnamese, Chinese, Japanese, Korean, Thai, French, Spanish, Russian; a project not yet translated into a language shows in English).
+Free music tools that run in the browser, gathered on one site: **[tonypoly.vercel.app](https://tonypoly.vercel.app)**. No accounts, no ads, no tracking. Playback uses recorded instruments (piano, harpsichord, organ, harp, guitar, strings, violin, cello, flute, oboe, clarinet, French horn) through the Web Audio API. Every page has a light and a dark theme and comes in nine languages, each at its own URL: English at `/projects/harmony`, the others under their code (`/vi`, `/zh`, `/ja`, `/ko`, `/th`, `/fr`, `/es`, `/ru`, e.g. `/vi/projects/harmony`). Text not yet translated into a language shows in English.
 
 | Project | URL | What it does |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ Free music tools that run in the browser, gathered on one site: **[tonypoly.verc
 | **Harmony Checker** | `/projects/harmony` | A checker and helper for 4-part SATB harmony (details below). |
 | **Tab Player** | `/projects/tabs` | Open a MusicXML score (`.musicxml`, `.xml` or zipped `.mxl`), or drop one on the page. It's turned into guitar tab and played on an animated guitar neck: finger dots, the hand shifting position, strings vibrating, right-hand p-i-m-a plucks. Tuning, capo, tempo, speed, looping, metronome, note-by-note stepping, and "Download MusicXML" (notation + TAB staff, opens in MuseScore or Guitar Pro). |
 
-The old addresses (`/polychord.html`, `/tabs`, …) redirect to the new ones. The Harmony Checker used to be its own site, TonyMony, at tonymony.vercel.app; it now lives at `/projects/harmony`.
+The old addresses (`/polychord.html`, `/tabs`, …) redirect to the new ones. The Harmony Checker used to be its own site, TonyMony, at tonymony.vercel.app; it now lives at `/projects/harmony`, and `tonymony/` (still that Vercel project's Root Directory) redirects every TonyMony address there.
 
 ### Harmony Checker
 
@@ -39,7 +39,7 @@ npm run preview    # serve dist/
 npm test
 ```
 
-The tests need no install and no build: Node imports the real modules from `src/scripts/` (with a minimal fake DOM where a page's code needs one), so they test what ships. They cover the music-theory cores, chord naming (every set of notes names and reads back exactly) and polychord splitting, modulation generation and answer checking, the Randomizer's handling of shared URL configs, the Tab Player's MusicXML reader and writer and its fret search, Harmony Checker's rules, harmonizer, engraving and translations, the shared language picker, and the site structure (every project has a page, old URLs redirect, no inline handlers).
+The tests need no install and no build: Node imports the real modules from `src/scripts/` (with a minimal fake DOM where a page's code needs one), so they test what ships. They cover the music-theory cores, chord naming (every set of notes names and reads back exactly) and polychord splitting, modulation generation and answer checking, the Randomizer's handling of shared URL configs, the Tab Player's MusicXML reader and writer and its fret search, Harmony Checker's rules, harmonizer, engraving and message translations, the locale files (every language has the site's strings, no stray keys, no typos in the pages' keys) and language URLs, and the site structure (every project has a page, old URLs redirect, no inline handlers).
 
 ## How it's built
 
@@ -48,18 +48,23 @@ The site is built with [Astro](https://astro.build) into plain static files: one
 ```
 src/
   site.js              the site's name and its projects: nav menu, home page and page titles are built from it
-  layouts/Base.astro   every page's frame: <head>, nav, footer, theme and language scripts
+  i18n/                every translated string, and the language URLs
+    locales/<lang>.json  one file per language, English (en.json) included, grouped by namespace
+    languages.js       the languages, localeUrl() and splitLocale() (safe to import in browser code)
+    index.js           build-time lookup: pageI18n(Astro) gives a page its language, t() and url()
+  layouts/Base.astro   every page's frame: <head> (canonical, hreflang), nav, footer, theme and language scripts
   components/          Nav, Footer, PageHeader, ProjectCard/ProjectGrid, InstrumentSelect
-  pages/               index (home), projects (all projects), donate, 404
-  pages/projects/      one page per project: polychord, modulation, multinotes, randomizer, harmony, tabs
+  pages/[...lang]/     every page, built once per language: index (home), projects (all projects), donate
+  pages/[...lang]/projects/  one page per project: polychord, modulation, multinotes, randomizer, harmony, tabs
+  pages/404.astro      not found (English only)
   scripts/shared/      used by every project
     audio.js           Web Audio playback: recorded instruments, synth fallback, chords, sequences, stop
-    i18n.js            language picker; site strings; addTranslations() for a project's own
+    i18n.js            language picker; t() / tn() for text a script writes at run time
     chrome.js          theme toggle and Projects menu (runs on every page)
     dom.js             $, val, pulse, esc, and bindActions (data-click / data-change / … instead of onclick)
     donate.js          Donate page
   scripts/jazz/        theory.js and chordname.js (pitch-class chords and chord names, no DOM), polychord.js, modulation.js, multinotes.js, randomizer.js
-  scripts/harmony/     Harmony Checker: theory, score, checker, harmonizer (no DOM); render (SVG engraving), editor, playback, i18n, app
+  scripts/harmony/     Harmony Checker: theory, score, checker, harmonizer (no DOM); render (SVG engraving), editor, playback, messages (rule messages in the page's language), app
   scripts/tabs/        musicxml.js, tab.js and export.js (no DOM), guitar.js (tab SVG and animated guitar canvas), player.js
   styles/global.css    theme tokens (light and dark) and the shared components
   styles/jazz.css, tabs.css, harmony.css   one per project family
@@ -75,9 +80,10 @@ Conventions:
 
 - **Modules.** Every script is an ES module with explicit imports. Logic modules don't touch the DOM, so tests import them directly. A project's page module exports `init()`, and its `.astro` page calls it from a bundled `<script>`.
 - **Events.** No inline `onclick=` handlers. Markup names an action (`data-click="playCurrent"`, `data-change`, `data-input`, `data-keydown`) and the page maps names to functions with `bindActions()`, or wires elements with `addEventListener`.
-- **Styles.** Colours come only from the tokens in `global.css`, which have light and dark values, so every page follows the theme. The Harmony Checker's rules are scoped under `.hm`.
-- **Strings.** English is written in the page. Elements with `data-i18n="key"` are translated from the site's or the project's dictionary.
-- **A new project:** add an entry to `src/site.js` (it then appears in the nav menu and on the home page), create `src/pages/projects/<slug>.astro` using `Base` with `project="<slug>"`, and put its scripts in `src/scripts/<slug>/`.
+- **Styles.** Colours come only from the tokens in `global.css`, which have light (sage, with warm cream for Play) and dark (violet) values, so every page follows the theme. Text uses `--text-strong`, `--text-primary`, `--text-secondary` and `--text-tertiary` (strongest to faintest), `--text-accent` / `--text-accent-2` / `--text-info` for coloured text, and `--text-on-accent` / `--text-on-play` on filled buttons; a test checks they stay readable in both themes. Gradients go through the `--fill-*` tokens and glows through `--shadow-accent` / `--play-glow`, so the nav's plain-look toggle (`data-look="plain"`, remembered like the theme) can flatten them all. The Harmony Checker's rules are scoped under `.hm`.
+- **Strings.** Every translated string lives in `src/i18n/locales/<lang>.json`, English included, under a namespace (`site`, `modulation`, `harmony`, `harmonyMessages`). Pages are built already translated: a page or component calls `const { t, url } = pageI18n(Astro, ["site", "<namespace>"])` and writes `{t("key")}` (or `set:html={t("key")}` when the English has markup), and links with `url("/donate")`. A key English doesn't have fails the build. A language may leave keys or whole namespaces out; English fills in. Plurals are `key_one` / `key_other` etc., chosen by `Intl.PluralRules`. Text a script writes at run time uses `t()` / `tn()` from `scripts/shared/i18n.js`, which reads only the namespaces the page lists in Base's `strings` prop (embedded in the page, one language). The Harmony Checker's rule messages are the exception: `checker.js` writes them in English and `harmony/messages.js` matches them to the `harmonyMessages` templates. Text nobody has translated yet stays in the page; to translate it, give it a key in `en.json` and use `t()`.
+- **Languages.** English has no URL prefix; the others are `/<code>/…`. Picking a language in the nav goes to the same page in that language and remembers it, and the English pages send a visitor with a saved choice to their language. Each page has a canonical URL and `hreflang` links to its other languages. Adding a language: add it to `LANGUAGES` in `src/i18n/languages.js`, add `locales/<code>.json` with at least the `site` strings, and import it in `src/i18n/index.js`.
+- **A new project:** add an entry to `src/site.js` (it then appears in the nav menu and on the home page), create `src/pages/[...lang]/projects/<slug>.astro` (starting with `export const getStaticPaths = languagePaths;`) using `Base` with `project="<slug>"`, add the project's name under its `i18n` key to the `site` strings of every locale, and put its scripts in `src/scripts/<slug>/`.
 
 ### How the Tab Player picks frets
 

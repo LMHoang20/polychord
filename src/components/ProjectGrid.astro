@@ -2,15 +2,17 @@
 // Every project from site.js: the featured ones first, then the rest by group.
 import ProjectCard from "./ProjectCard.astro";
 import { GROUPS, PROJECTS } from "../site.js";
+import { pageI18n } from "../i18n/index.js";
+const { t } = pageI18n(Astro);
 
 const sections = [
-  { id: "featured", name: "Featured", items: PROJECTS.filter(p => p.featured) },
+  { id: "featured", i18n: "featured", items: PROJECTS.filter(p => p.featured) },
   ...GROUPS.map(g => ({ ...g, items: PROJECTS.filter(p => p.group === g.id && !p.featured) })),
 ].filter(s => s.items.length);
 ---
 {sections.map(s => (
   <section aria-labelledby={`group-${s.id}`}>
-    <h2 class="section-title" id={`group-${s.id}`}>{s.name}</h2>
+    <h2 class="section-title" id={`group-${s.id}`}>{t(s.i18n)}</h2>
     <div class="projects">
       {s.items.map(p => <ProjectCard project={p} />)}
     </div>

@@ -1,21 +1,21 @@
 /* ============================================================
-   donate.js — the Donate page. The QR is a static VietQR image
-   (/assets/donate-qr.png); this powers the "copy account number"
-   button. The page calls init().
+   donate.js — the Donate page. The QR is an SVG drawn in the theme's
+   colours (components/DonateQR.astro); this powers the "copy account
+   number" button. The page calls init().
    ============================================================ */
 import { bindActions } from "./dom.js";
-import { tr } from "./i18n.js";
+import { t } from "./i18n.js";
 
 export const ACCOUNT_NUMBER="16002667";   // ACB — NGUYEN SONG TOAN
 
 function flash(btn,msg){
   clearTimeout(btn._flash);
   btn.textContent=msg;
-  btn._flash=setTimeout(()=>{ btn.textContent=tr("copy","Copy account number"); },1500);
+  btn._flash=setTimeout(()=>{ btn.textContent=t("copy"); },1500);
 }
 
 export function copyAcct(btn){
-  const done=()=>flash(btn,tr("copied","Copied ✓"));
+  const done=()=>flash(btn,t("copied"));
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(ACCOUNT_NUMBER).then(done).catch(()=>fallbackCopy(ACCOUNT_NUMBER,done));
   }else{
@@ -34,6 +34,4 @@ function fallbackCopy(text,done){
 
 export function init(){
   bindActions({ copyAcct: el=>copyAcct(el) });
-  const img=document.querySelector(".qr-frame img");
-  if(img) img.addEventListener("error",()=>{ img.closest(".qr-frame").hidden=true; });
 }

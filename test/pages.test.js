@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { load } from "./load.js";
+import { strings } from "../src/i18n/index.js";
 
 /* ---------- Polychord ---------- */
 const poly = fields => load(["shared/audio.js", "jazz/polychord.js"], { fields: { lower: "C7", upper: "D", ...fields } });
@@ -58,7 +59,7 @@ test("polychord: input it can't read shows why and keeps the last result", async
 });
 
 /* ---------- Modulation ---------- */
-const mod = () => load(["shared/audio.js", "jazz/modulation.js"], { fields: { optKeys: "random" } });
+const mod = () => load(["shared/audio.js", "jazz/modulation.js"], { fields: { optKeys: "random" }, strings: strings("en", ["modulation"]) });
 
 test("modulation: exercises have 8 diatonic chords across 2–3 distinct consecutive keys", async () => {
   const m = await mod();
@@ -176,10 +177,10 @@ const publicFile = path => new URL(`../public/${path}`, import.meta.url);
 
 test("instruments: the picker has a label for every instrument audio.js has", async () => {
   const names = (await audio()).data("INSTRUMENTS");
-  const picker = readFileSync(new URL("../src/components/InstrumentSelect.astro", import.meta.url), "utf8");
-  for (const name of names) assert.match(picker, new RegExp(`\\b${name}: "`), name);
+  const en = strings("en", ["site"]);
+  for (const name of names) assert.ok(en[`inst${name[0].toUpperCase()}${name.slice(1)}`], name);
   for (const page of ["polychord", "modulation", "multinotes"]) {
-    assert.match(readFileSync(new URL(`../src/pages/projects/${page}.astro`, import.meta.url), "utf8"), /<InstrumentSelect\b/, page);
+    assert.match(readFileSync(new URL(`../src/pages/[...lang]/projects/${page}.astro`, import.meta.url), "utf8"), /<InstrumentSelect\b/, page);
   }
 });
 

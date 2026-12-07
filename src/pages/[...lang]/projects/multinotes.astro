@@ -1,14 +1,17 @@
 ---
-import Base from "../../layouts/Base.astro";
-import PageHeader from "../../components/PageHeader.astro";
-import InstrumentSelect from "../../components/InstrumentSelect.astro";
-import "../../styles/jazz.css";
+import { languagePaths } from "../../../i18n/languages.js";
+export const getStaticPaths = languagePaths;
+import Base from "../../../layouts/Base.astro";
+import PageHeader from "../../../components/PageHeader.astro";
+import { pageI18n } from "../../../i18n/index.js";
+const { t } = pageI18n(Astro);
+import InstrumentSelect from "../../../components/InstrumentSelect.astro";
+import "../../../styles/jazz.css";
 ---
-<Base title="Multinotes" project="multinotes"
-  description="Ear training for hearing several notes at once: up to 10 notes from C3 to C6 play together, and you count how many of each note name you hear.">
+<Base title={t("multi")} project="multinotes">
 
-  <PageHeader icon="multinotes" title="Multinotes" titleKey="multi"
-    subtitle="Ear-training for hearing several notes at once — count how many of each note you hear." />
+  <PageHeader icon="multinotes" title={t("multi")}
+    subtitle={t("multiSub")} />
 
   <section class="panel">
     <h2>Exercise</h2>
@@ -45,7 +48,7 @@ import "../../styles/jazz.css";
   </section>
 
   <script>
-    import { init } from "../../scripts/jazz/multinotes.js";
+    import { init } from "../../../scripts/jazz/multinotes.js";
     init();
   </script>
 </Base>

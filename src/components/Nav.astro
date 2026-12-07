@@ -3,34 +3,41 @@
 // language and theme. Built from site.js, so a new project only needs an entry there.
 import Icon from "./Icon.astro";
 import { SITE, MENU, projectUrl, project as find } from "../site.js";
+import { pageI18n, LANGUAGES } from "../i18n/index.js";
 
 const { project, active } = Astro.props;
+const { lang, t, url } = pageI18n(Astro);
 const current = project && find(project);
 ---
-<nav class="nav" aria-label="Main">
+<nav class="nav" aria-label={t("navMain")}>
   <div class="nav-inner">
-    <a class="nav-brand" href="/">
-      <span class="nav-logo"><Icon name="piano" size={20} /></span>
+    <a class="nav-brand" href={url("/")}>
+      <span class="nav-logo"><Icon name="pick" size={20} /></span>
       <span>{SITE.name}</span>
-      {current && <span class="nav-crumb" data-i18n={current.i18n}>{current.short}</span>}
+      {current && <span class="nav-crumb">{t(current.i18n)}</span>}
     </a>
-    <a href="/" class:list={["nav-link", { active: active === "home" }]} data-i18n="home">Home</a>
+    <a href={url("/")} class:list={["nav-link", { active: active === "home" }]}>{t("home")}</a>
     <details class:list={["nav-menu", { active: Boolean(current) || active === "projects" }]}>
-      <summary data-i18n="projects">Projects</summary>
+      <summary>{t("projects")}</summary>
       <ul class="nav-menu-list">
         {MENU.map(p => (
           <li>
-            <a href={projectUrl(p.slug)} class:list={{ active: p.slug === project }} aria-current={p.slug === project ? "page" : undefined}>
+            <a href={url(projectUrl(p.slug))} class:list={{ active: p.slug === project }} aria-current={p.slug === project ? "page" : undefined}>
               <span class="pm-icon"><Icon name={p.icon} size={19} /></span>
-              <span class="pm-name" data-i18n={p.i18n}>{p.name}</span>
-              <span class="pm-sub">{p.kicker}</span>
+              <span class="pm-name">{t(p.i18n)}</span>
+              <span class="pm-sub">{t(`${p.i18n}Kicker`)}</span>
             </a>
           </li>
         ))}
       </ul>
     </details>
-    <a href="/donate" class:list={["nav-link", "nav-donate", { active: active === "donate" }]} data-i18n="donate">♥ Donate</a>
-    <select id="langSelect" class="nav-select" aria-label="Language"><option value="en">English</option></select>
-    <button type="button" id="themeBtn" class="theme-btn" aria-label="Switch theme">☾</button>
+    <a href={url("/donate")} class:list={["nav-link", "nav-donate", { active: active === "donate" }]}>{t("donate")}</a>
+    <select id="langSelect" class="nav-select" aria-label={t("language")}>
+      {Object.entries(LANGUAGES).map(([code, name]) => <option value={code} lang={code} selected={code === lang}>{name}</option>)}
+    </select>
+    <button type="button" id="lookBtn" class="theme-btn look-btn" aria-pressed="false" aria-label={t("plainLook")} title={t("plainLookTip")}>
+      <Icon name="sparkle" size={16} class="look-full" /><Icon name="sparkleOff" size={16} class="look-plain" />
+    </button>
+    <button type="button" id="themeBtn" class="theme-btn" aria-label={t("toDark")} data-to-light={t("toLight")} data-to-dark={t("toDark")}>☾</button>
   </div>
 </nav>

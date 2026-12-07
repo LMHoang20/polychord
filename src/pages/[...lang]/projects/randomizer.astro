@@ -1,0 +1,35 @@
+---
+import { languagePaths } from "../../../i18n/languages.js";
+export const getStaticPaths = languagePaths;
+import Base from "../../../layouts/Base.astro";
+import PageHeader from "../../../components/PageHeader.astro";
+import { pageI18n } from "../../../i18n/index.js";
+const { t } = pageI18n(Astro);
+import "../../../styles/jazz.css";
+---
+<Base title={t("rand")} project="randomizer">
+
+  <PageHeader icon="randomizer" title={t("rand")}
+    subtitle={t("randSub")} />
+
+  <section class="panel">
+    <div class="rnd-head">
+      <h2>Results</h2>
+      <button class="btn btn-primary" data-click="randomizeAll">🎲 Randomize All</button>
+    </div>
+    <div class="rnd-grid" id="containers"></div>
+  </section>
+
+  <section class="panel">
+    <div class="rnd-head">
+      <h2>Configuration</h2>
+      <button class="btn btn-ghost" id="addBtn" data-click="addContainer">+ Add</button>
+    </div>
+    <div class="rnd-grid" id="configs"></div>
+  </section>
+
+  <script>
+    import { init } from "../../../scripts/jazz/randomizer.js";
+    init();
+  </script>
+</Base>

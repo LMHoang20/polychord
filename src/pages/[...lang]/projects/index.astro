@@ -1,0 +1,13 @@
+---
+import { languagePaths } from "../../../i18n/languages.js";
+export const getStaticPaths = languagePaths;
+import Base from "../../../layouts/Base.astro";
+import ProjectGrid from "../../../components/ProjectGrid.astro";
+import PageHeader from "../../../components/PageHeader.astro";
+import { pageI18n } from "../../../i18n/index.js";
+const { t } = pageI18n(Astro);
+---
+<Base title={t("projects")} active="projects" description={t("projectsDesc")}>
+  <PageHeader icon="projects" title={t("projects")} subtitle={t("projectsSub")} />
+  <ProjectGrid />
+</Base>

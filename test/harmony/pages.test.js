@@ -4,11 +4,11 @@ import { readFileSync, readdirSync } from "node:fs";
 
 const ROOT = new URL("../../", import.meta.url);
 const read = path => readFileSync(new URL(path, ROOT), "utf8");
-const page = read("src/pages/projects/harmony.astro");
+const page = read("src/pages/[...lang]/projects/harmony.astro");
 const scripts = readdirSync(new URL("src/scripts/harmony/", ROOT)).map(f => [f, read(`src/scripts/harmony/${f}`)]);
 
 test("harmony page starts app.js from a bundled module script", () => {
-  assert.match(page, /<script>\s*import \{ init \} from "\.\.\/\.\.\/scripts\/harmony\/app\.js";\s*init\(\);\s*<\/script>/);
+  assert.match(page, /<script>\s*import \{ init \} from "\.\.\/\.\.\/\.\.\/scripts\/harmony\/app\.js";\s*init\(\);\s*<\/script>/);
   assert.match(page, /<Base [^>]*project="harmony"/);
 });
 

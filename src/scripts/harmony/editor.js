@@ -72,7 +72,7 @@ export function createEditor(root, opts) {
   const toolbar = h("div", { class: "ed-toolbar", role: "toolbar", "aria-label": "Note entry" });
   const voiceSeg = h("div", { class: "seg voices", role: "group", "aria-label": "Voice" });
   const durSeg = h("div", { class: "seg", role: "group", "aria-label": "Duration" });
-  DURATIONS.forEach((d, i) => durSeg.appendChild(h("button", { type: "button", class: "tool smufl", "data-dur": d.ticks, title: `${d.name} ( ${i + 1} )`, "aria-label": d.name }, DUR_GLYPH[d.id])));
+  DURATIONS.forEach((d, i) => durSeg.appendChild(h("button", { type: "button", class: d.id === "w" ? "tool smufl" : "tool smufl stem", "data-dur": d.ticks, title: `${d.name} ( ${i + 1} )`, "aria-label": d.name }, DUR_GLYPH[d.id])));
   const dotBtn = h("button", { type: "button", class: "tool dot", title: "Dotted ( . )", "aria-label": "Dotted" }, "•");
   //" ");
   //"";   // just the augmentation dot, no note
@@ -90,6 +90,7 @@ export function createEditor(root, opts) {
   const chips = h("div", { class: "ed-chips" });
   const staffBox = h("div", { class: "ed-staff", tabindex: "0", "aria-label": "Score. Click to add notes." });
   const svgHolder = h("div", { class: "ed-svg" });
+  const NUM_INPUT_MIN_W = 44;
   const numInput = h("input", { class: "num-input", type: "text", spellcheck: "false", autocomplete: "off", "aria-label": "Roman numeral", placeholder: "V65" });
   staffBox.append(svgHolder, numInput);
   const status = h("p", { class: "ed-status", "aria-live": "polite" });
@@ -318,10 +319,14 @@ export function createEditor(root, opts) {
     render();
     const slot = layout && layout.systems.flatMap(s => s.slots.map(x => Object.assign({ numY: s.numY }, x))).find(x => x.tick === tick);
     if (!slot) return;
-    numInput.style.left = Math.max(0, slot.x - 8) + "px";
+    // As wide as this beat's column, so the next beats' + stay visible.
+    const left = Math.max(0, slot.x - 6);
+    numInput.dataset.w = Math.max(NUM_INPUT_MIN_W, Math.round(slot.x1 - 3 - left));
+    numInput.style.left = left + "px";
     numInput.style.top = (slot.numY - 22) + "px";
     numInput.value = score.numerals[tick] || "";
     numInput.classList.add("open");
+    fitNumInput();
     numInput.focus();
     numInput.select();
     status.textContent = `Chord at ${positionText(score, tick)}: type a Roman numeral (Enter to save, Tab for the next beat).`;
@@ -565,7 +570,14 @@ export function createEditor(root, opts) {
     }
     e.stopPropagation();
   });
+  // Wider than its column only while the text needs it.
+  function fitNumInput() {
+    numInput.style.width = numInput.dataset.w + "px";
+    const over = numInput.scrollWidth - numInput.clientWidth;
+    if (over > 0) numInput.style.width = (+numInput.dataset.w + over + 2) + "px";
+  }
   numInput.addEventListener("input", () => {
+    fitNumInput();
     const p = parseNumeral(numInput.value, key());
     numInput.classList.toggle("invalid", !!(p && p.error));
     status.textContent = !p ? "" : p.error ? p.error : `${normalizeNumeral(numInput.value)} = ${p.name}: ${chordToneList(p)}`;

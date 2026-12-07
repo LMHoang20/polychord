@@ -1,0 +1,48 @@
+---
+import { languagePaths } from "../../i18n/languages.js";
+export const getStaticPaths = languagePaths;
+import Base from "../../layouts/Base.astro";
+import ProjectGrid from "../../components/ProjectGrid.astro";
+import Icon from "../../components/Icon.astro";
+import { SITE, PROJECTS } from "../../site.js";
+import { INSTRUMENTS } from "../../scripts/shared/audio.js";
+import { pageI18n, LANGUAGES } from "../../i18n/index.js";
+const { t, url } = pageI18n(Astro);
+---
+<Base active="home">
+  <section class="hero">
+    <div class="logo"><Icon name="pick" size={40} /></div>
+    <h1>{SITE.name}</h1>
+    <p class="hero-sub">{t("homeSub")}</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#projects">{t("homeCta")} &darr;</a>
+      <a class="btn btn-ghost" href={url("/donate")}>{t("donate")}</a>
+    </div>
+    <ul class="hero-stats">
+      <li><b>{PROJECTS.length}</b> {t("statProjects")}</li>
+      <li><b>{INSTRUMENTS.length}</b> {t("statInstruments")}</li>
+      <li><b>{Object.keys(LANGUAGES).length}</b> {t("statLanguages")}</li>
+      <li><b>0</b> {t("statNone")}</li>
+    </ul>
+  </section>
+
+  <div id="projects">
+    <ProjectGrid />
+  </div>
+
+  <h2 class="section-title">{t("about")}</h2>
+  <section class="about">
+    <div class="panel">
+      <h3>{t("aboutBrowser")}</h3>
+      <p>{t("aboutBrowserText")}</p>
+    </div>
+    <div class="panel">
+      <h3>{t("aboutAudio")}</h3>
+      <p>{t("aboutAudioText")}</p>
+    </div>
+    <div class="panel">
+      <h3>{t("aboutOpen")}</h3>
+      <p set:html={t("aboutOpenText").replace("$1", SITE.repo)} />
+    </div>
+  </section>
+</Base>

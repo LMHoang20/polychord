@@ -15,10 +15,15 @@ export const PALETTES={
   dark:{ fret:"rgba(231,230,240,.85)", fretSoft:"rgba(160,159,184,.55)", name:"rgba(231,230,240,.7)", lit:"#5eead4",
          zone:"rgba(139,92,246,.13)", position:"rgba(196,181,253,.9)", skin:"244,206,176", skinMul:1, tipText:"rgba(255,255,255,.9)" },
   light:{ fret:"rgba(29,27,36,.8)", fretSoft:"rgba(107,103,121,.6)", name:"rgba(231,230,240,.7)", lit:"#5eead4",   // names sit on the dark headstock
-          zone:"rgba(106,70,217,.10)", position:"rgba(91,60,196,.95)", skin:"196,132,92", skinMul:1.5, tipText:"rgba(255,255,255,.95)" },
+          zone:"rgba(46,125,85,.11)", position:"rgba(35,103,63,.95)", skin:"196,132,92", skinMul:1.5, tipText:"rgba(255,255,255,.95)" },
 };
 export function palette(){
   return PALETTES[typeof document!=="undefined"&&document.documentElement.dataset.theme==="light"?"light":"dark"];
+}
+// Glow around ringing strings and played notes, except in the plain look (chrome.js).
+function glow(c,color,blur){
+  const plain=typeof document!=="undefined"&&document.documentElement.dataset.look==="plain";
+  c.shadowColor=color; c.shadowBlur=plain?0:blur;
 }
 
 export const ROMAN=["","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX"];
@@ -502,7 +507,7 @@ export class GuitarView{
       }
       if(amp>0.05){
         c.save();
-        c.shadowColor="rgba(45,212,191,.9)"; c.shadowBlur=10*Math.min(1,amp/2);
+        glow(c,"rgba(45,212,191,.9)",10*Math.min(1,amp/2));
         c.strokeStyle=wound(s)?"#e8ddb9":"#ffffff";
         c.beginPath();
         const steps=28;
@@ -593,7 +598,7 @@ export class GuitarView{
       const pop=1+0.35*Math.max(0,1-age/0.12);
       const col=FINGER_COLORS[nt.fret>0?nt.finger:0];
       c.save();
-      c.shadowColor=col; c.shadowBlur=14;
+      glow(c,col,14);
       c.fillStyle=col;
       c.beginPath(); c.arc(x,y,9.5*pop,0,Math.PI*2); c.fill();
       c.restore();
