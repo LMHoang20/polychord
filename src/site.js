@@ -39,12 +39,12 @@ export const PROJECTS = [
     tags: ["tagPractice"],
   },
   {
-    slug: "harmony", group: "classical", icon: "harmony", i18n: "harmony",
+    slug: "harmony", group: "classical", icon: "clef", i18n: "harmony",
     tags: ["tagVoiceLeading", "tagEngraving", "tagSearch"],
     featured: true,
   },
   {
-    slug: "tabs", group: "guitar", icon: "tabs", i18n: "tabs",
+    slug: "tabs", group: "guitar", icon: "guitar", i18n: "tabs",
     tags: ["tagMusicXML", "tagCanvas", "tagSearch"],
     featured: true,
   },
