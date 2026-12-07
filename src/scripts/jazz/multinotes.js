@@ -5,6 +5,7 @@
    The page calls init().
    ============================================================ */
 import { NOTE_NAMES } from "./theory.js";
+import { iconSvg } from "../../icons.js";
 import { stopAllAudio, setInstrument, playMidiNotes } from "../shared/audio.js";
 import { $, pulse, bindActions } from "../shared/dom.js";
 
@@ -117,8 +118,8 @@ export function checkAnswers(){
     const wrap=document.getElementById("wrap"+i);
     const mark=document.getElementById("mark"+i);
     wrap.classList.remove("correct","wrong","revealed");
-    if(ok){ correct++; wrap.classList.add("correct"); mark.className="slot-mark ok"; mark.textContent="✓"; }
-    else  { wrap.classList.add("wrong");   mark.className="slot-mark no"; mark.textContent="✗"; }
+    if(ok){ correct++; wrap.classList.add("correct"); mark.className="slot-mark ok"; mark.innerHTML=iconSvg("check",{size:18}); }
+    else  { wrap.classList.add("wrong");   mark.className="slot-mark no"; mark.innerHTML=iconSvg("close",{size:18}); }
   });
   const score=document.getElementById("score");
   score.textContent=`${correct} / 12 correct`;

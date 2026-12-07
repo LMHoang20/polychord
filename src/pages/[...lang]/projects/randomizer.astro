@@ -3,6 +3,7 @@ import { languagePaths } from "../../../i18n/languages.js";
 export const getStaticPaths = languagePaths;
 import Base from "../../../layouts/Base.astro";
 import PageHeader from "../../../components/PageHeader.astro";
+import Icon from "../../../components/Icon.astro";
 import { pageI18n } from "../../../i18n/index.js";
 const { t } = pageI18n(Astro);
 import "../../../styles/jazz.css";
@@ -15,7 +16,7 @@ import "../../../styles/jazz.css";
   <section class="panel">
     <div class="rnd-head">
       <h2>Results</h2>
-      <button class="btn btn-primary" data-click="randomizeAll">🎲 Randomize All</button>
+      <button class="btn btn-primary" data-click="randomizeAll"><Icon name="dice" size={18} />Randomize All</button>
     </div>
     <div class="rnd-grid" id="containers"></div>
   </section>

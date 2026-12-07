@@ -4,6 +4,7 @@
    The page calls init().
    ============================================================ */
 import { readMusicXml, defaultPartIndex, musicXmlText } from "./musicxml.js";
+import { iconSvg } from "../../icons.js";
 import { TUNINGS, pitchName, sameTuning, tuningKey, makeTimeline, tabulate } from "./tab.js";
 import { toMusicXml, fileName } from "./export.js";
 import { TabView, GuitarView } from "./guitar.js";
@@ -219,7 +220,7 @@ export function play(){
   clearInterval(player.timer);
   player.timer=setInterval(schedule,25);
   schedule();
-  $("playBtn").textContent="⏸";
+  $("playBtn").innerHTML=iconSvg("pause",{size:20,cls:"icon-solid"});
   $("playBtn").setAttribute("aria-label","Pause");
   requestAnimationFrame(frame);
 }
@@ -230,7 +231,7 @@ export function pause(){
   player.playing=false;
   clearInterval(player.timer);
   stopAllAudio();
-  $("playBtn").textContent="▶";
+  $("playBtn").innerHTML=iconSvg("play",{size:20,cls:"icon-solid"});
   $("playBtn").setAttribute("aria-label","Play");
   render();
 }

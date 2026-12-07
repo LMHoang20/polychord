@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { SITE, GROUPS, PROJECTS, MENU, projectUrl } from "../src/site.js";
-import { ICONS } from "../src/icons.js";
+import { iconParts } from "../src/icons.js";
 
 const file = path => new URL(`../${path}`, import.meta.url);
 const read = path => readFileSync(file(path), "utf8");
@@ -71,10 +71,20 @@ test("site: assets the pages point at exist", () => {
 });
 
 test("site: icons are SVG drawings, never emoji (those look different on every device)", () => {
-  for (const p of PROJECTS) assert.ok(ICONS[p.icon], `${p.slug}: no icon named ${p.icon}`);
+  for (const p of PROJECTS) assert.ok(iconParts(p.icon), `${p.slug}: no icon named ${p.icon}`);
   for (const path of ["src/pages/[...lang]/index.astro", "src/pages/404.astro", "src/pages/[...lang]/donate.astro", "src/pages/[...lang]/projects/index.astro",
     ...PROJECTS.map(p => `src/pages/[...lang]/projects/${p.slug}.astro`)]) {
-    for (const m of read(path).matchAll(/<PageHeader icon="([^"]+)"|<Icon name="([^"]+)"/g)) assert.ok(ICONS[m[1] || m[2]], `${path}: ${m[1] || m[2]}`);
+    for (const m of read(path).matchAll(/<PageHeader icon="([^"]+)"|<Icon name="([^"]+)"/g)) assert.ok(iconParts(m[1] || m[2]), `${path}: ${m[1] || m[2]}`);
+  }
+  for (const m of read("src/scripts/harmony/app.js").matchAll(/iconSvg\("([^"]+)"/g)) assert.ok(iconParts(m[1]), m[1]);
+  // No emoji, and none of the symbols that used to stand in for icons, in the markup or scripts (comments aside).
+  const ICONISH = /\p{Extended_Pictographic}|[▶■⏮⏭⏹⏸↶↷⌫✕✓✗▾]/u;
+  const walk = dir => readdirSync(file(dir), { withFileTypes: true }).flatMap(d => (d.isDirectory() ? walk(`${dir}/${d.name}`) : [`${dir}/${d.name}`]));
+  for (const path of ["src/components", "src/pages", "src/scripts", "src/styles"].flatMap(walk).filter(f => /\.(astro|js|css)$/.test(f))) {
+    read(path).split("\n").forEach((text, i) => {
+      if (/^\s*(\/\/|\/?\*)/.test(text)) return;
+      assert.ok(!ICONISH.test(text), `${path}:${i + 1} uses a symbol as an icon: ${text.trim().slice(0, 80)}`);
+    });
   }
 });
 

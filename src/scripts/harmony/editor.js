@@ -9,6 +9,7 @@
    ed.setVoices(list), ed.select(v, idx), ed.render()
    ============================================================ */
 import { LETTERS, mod, pcName, noteName, noteStep, noteMidi, samePc, parseNote, SCALES, keySignature, tonicsFor, keyAccidental, normalizeNumeral, parseNumeral, chordToneList, diatonicNumerals, VOICES, VOICE_NAMES, RANGE_MIDI } from "./theory.js";
+import { iconSvg } from "../../icons.js";
 import { DURATIONS, emptyScore, scoreKey, cloneScore, splitDuration, voiceEvents, voiceLength, onsetTicks, voiceAt, positionText, validScore } from "./score.js";
 import { previewNotes } from "./playback.js";
 import { HEAD_W, STAFF_OF, GLYPH, esc, glyph, line, r1, stepY, stepAtY, renderScore } from "./render.js";
@@ -81,9 +82,9 @@ export function createEditor(root, opts) {
   const accSeg = h("div", { class: "seg", role: "group", "aria-label": "Accidental" });
   ACC_BUTTONS.forEach(([a, g, name]) => accSeg.appendChild(h("button", { type: "button", class: "tool smufl acc", "data-acc": a, title: name, "aria-label": name }, g)));
   const actSeg = h("div", { class: "seg", role: "group", "aria-label": "Edit" });
-  const undoBtn = h("button", { type: "button", class: "tool", title: "Undo (Ctrl/⌘+Z)", "aria-label": "Undo" }, "↶");
-  const redoBtn = h("button", { type: "button", class: "tool", title: "Redo (Ctrl/⌘+Shift+Z)", "aria-label": "Redo" }, "↷");
-  const delBtn = h("button", { type: "button", class: "tool", title: "Delete note (Backspace)", "aria-label": "Delete note" }, "⌫");
+  const undoBtn = h("button", { type: "button", class: "tool", title: "Undo (Ctrl/⌘+Z)", "aria-label": "Undo" }, iconSvg("undo"));
+  const redoBtn = h("button", { type: "button", class: "tool", title: "Redo (Ctrl/⌘+Shift+Z)", "aria-label": "Redo" }, iconSvg("redo"));
+  const delBtn = h("button", { type: "button", class: "tool", title: "Delete note (Backspace)", "aria-label": "Delete note" }, iconSvg("delete"));
   actSeg.append(undoBtn, redoBtn, delBtn);
   toolbar.append(voiceSeg, durSeg, accSeg, actSeg);
 
@@ -162,7 +163,7 @@ export function createEditor(root, opts) {
     const figs = h("div", { class: "chip-row" });
     figs.appendChild(h("span", { class: "chip-label" }, "Figures"));
     FIGURE_CHIPS.forEach(f => figs.appendChild(h("button", { type: "button", class: "chip fig-chip", "data-fig": f, title: `Add figure ${f}` }, f)));
-    figs.appendChild(h("button", { type: "button", class: "chip fig-chip", "data-fig": "", title: "Remove the chord at this beat" }, "✕"));
+    figs.appendChild(h("button", { type: "button", class: "chip fig-chip", "data-fig": "", title: "Remove the chord at this beat", "aria-label": "Remove the chord at this beat" }, iconSvg("close", { size: 14 })));
     chips.appendChild(figs);
     const syms = h("div", { class: "chip-row" });
     syms.appendChild(h("span", { class: "chip-label" }, "Symbols"));

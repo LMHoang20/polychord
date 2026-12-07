@@ -4,6 +4,7 @@
    State is persisted in the URL (?cfg=...). The page calls init().
    ============================================================ */
 import { bindActions, esc } from "../shared/dom.js";
+import { iconSvg } from "../../icons.js";
 
 export const MAX=6;
 export let configs=[];
@@ -47,7 +48,7 @@ export function render(){
     const conf=document.createElement("div");
     conf.className="rnd-config";
     conf.innerHTML=`
-      <button class="rnd-del" data-click="deleteContainer" data-i="${i}" title="Delete" aria-label="Delete">×</button>
+      <button class="rnd-del" data-click="deleteContainer" data-i="${i}" title="Delete" aria-label="Delete">${iconSvg("close",{size:18})}</button>
       <label>Name</label>
       <input value="${esc(cfg.name)}" data-change="updateCfg" data-i="${i}" data-key="name">
       <label>Type</label>

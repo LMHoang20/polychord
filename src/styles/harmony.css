@@ -95,6 +95,7 @@
   .hm .chip-row { gap: 6px; }
 }
 .hm .fig-chip { font-family: "Inter", sans-serif; font-size: 13px; }
+.hm .fig-chip .icon { display: inline-block; vertical-align: -2px; }
 .hm .ed-staff {
   position: relative; border: 1px solid var(--border); border-radius: 12px;
   background: var(--panel); overflow: hidden; cursor: crosshair; min-height: 120px;
@@ -136,7 +137,7 @@
 .hm .results-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
 .hm .summary { display: flex; gap: 6px; flex-wrap: wrap; }
 .hm .badge { font-size: 13px; font-weight: 700; padding: 3px 10px; border: 0; }
-.hm .badge.ok { background: var(--ok-soft); color: var(--ok); }
+.hm .badge.ok { background: var(--ok-soft); color: var(--ok); display: inline-flex; align-items: center; gap: 5px; }
 .hm .badge.err { background: var(--err-soft); color: var(--err); }
 .hm .badge.warn { background: var(--warn-soft); color: var(--warn); }
 .hm .sum-empty { color: var(--text-secondary); font-size: 14px; }

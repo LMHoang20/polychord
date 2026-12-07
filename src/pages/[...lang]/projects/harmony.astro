@@ -3,6 +3,7 @@ import { languagePaths } from "../../../i18n/languages.js";
 export const getStaticPaths = languagePaths;
 import Base from "../../../layouts/Base.astro";
 import PageHeader from "../../../components/PageHeader.astro";
+import Icon from "../../../components/Icon.astro";
 import "../../../styles/harmony.css";
 import { pageI18n } from "../../../i18n/index.js";
 const { t } = pageI18n(Astro, ["site", "harmony"]);
@@ -28,7 +29,7 @@ const { t } = pageI18n(Astro, ["site", "harmony"]);
       <div class="card">
         <div id="checkEditor"></div>
         <div class="bar">
-          <button type="button" id="checkPlay" class="btn btn-teal btn-small play">{t("play")}</button>
+          <button type="button" id="checkPlay" class="btn btn-teal btn-small play"><Icon name="play" size={15} class="icon-solid" />{t("play")}</button>
           <label class="field inline"><span class="field-label">{t("tempo")}</span><input id="checkBpm" type="number" min="30" max="200" value="72" aria-label={t("bpmAria")}></label>
           <span class="spacer"></span>
           <button type="button" id="checkExample" class="btn btn-ghost btn-small">{t("example")}</button>

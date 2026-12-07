@@ -16,7 +16,7 @@ const { t, url } = pageI18n(Astro);
     <p class="hero-sub">{t("homeSub")}</p>
     <div class="hero-cta">
       <a class="btn btn-primary" href="#projects">{t("homeCta")} &darr;</a>
-      <a class="btn btn-ghost" href={url("/donate")}>{t("donate")}</a>
+      <a class="btn btn-ghost" href={url("/donate")}><Icon name="heart" size={17} />{t("donate")}</a>
     </div>
     <ul class="hero-stats">
       <li><b>{PROJECTS.length}</b> {t("statProjects")}</li>

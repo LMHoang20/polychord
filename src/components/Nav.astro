@@ -18,7 +18,7 @@ const current = project && find(project);
     </a>
     <a href={url("/")} class:list={["nav-link", { active: active === "home" }]}>{t("home")}</a>
     <details class:list={["nav-menu", { active: Boolean(current) || active === "projects" }]}>
-      <summary>{t("projects")}</summary>
+      <summary>{t("projects")}<Icon name="chevronDown" size={14} class="nav-caret" /></summary>
       <ul class="nav-menu-list">
         {MENU.map(p => (
           <li>
@@ -31,12 +31,12 @@ const current = project && find(project);
         ))}
       </ul>
     </details>
-    <a href={url("/donate")} class:list={["nav-link", "nav-donate", { active: active === "donate" }]}>{t("donate")}</a>
+    <a href={url("/donate")} class:list={["nav-link", "nav-donate", { active: active === "donate" }]}><Icon name="heart" size={15} />{t("donate")}</a>
     <select id="langSelect" class="nav-select" aria-label={t("language")}>
       {Object.entries(LANGUAGES).map(([code, name]) => <option value={code} lang={code} selected={code === lang}>{name}</option>)}
     </select>
     <button type="button" id="lookBtn" class="theme-btn look-btn" aria-pressed="false" aria-label={t("plainLook")} title={t("plainLookTip")}>
-      <Icon name="sparkle" size={16} class="look-full" /><Icon name="sparkleOff" size={16} class="look-plain" />
+      <Icon name="sparkles" size={16} class="look-full" /><Icon name="sparkleOff" size={16} class="look-plain" />
     </button>
     <button type="button" id="themeBtn" class="theme-btn theme-toggle" aria-label={t("toDark")} data-to-light={t("toLight")} data-to-dark={t("toDark")}>
       <Icon name="moon" size={16} class="theme-to-dark" /><Icon name="sun" size={16} class="theme-to-light" />

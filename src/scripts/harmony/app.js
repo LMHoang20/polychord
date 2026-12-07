@@ -4,6 +4,7 @@
    theme and language picker are the site's (shared/chrome.js).
    ============================================================ */
 import { pcName, noteMidi, chordToneList, VOICES } from "./theory.js";
+import { iconSvg } from "../../icons.js";
 import { emptyScore, cloneScore, positionText, scoreFromText } from "./score.js";
 import { checkScore } from "./checker.js";
 import { harmonize } from "./harmonizer.js";
@@ -74,7 +75,7 @@ function marksFor(issues) {
 
 function summaryHtml(counts, hasNotes) {
   if (!hasNotes) return `<span class="sum-empty">${t("nothing")}</span>`;
-  if (!counts.error && !counts.warn) return `<span class="badge ok">${t("noRule")}</span>`;
+  if (!counts.error && !counts.warn) return `<span class="badge ok">${iconSvg("check", { size: 14 })}${t("noRule")}</span>`;
   return [counts.error ? `<span class="badge err">${tn("nErr", counts.error)}</span>` : "",
     counts.warn ? `<span class="badge warn">${tn("nWarn", counts.warn)}</span>` : ""].join(" ");
 }
@@ -100,16 +101,17 @@ function chordListHtml(score, chords) {
 
 function playButton(btn, getScore, getBpm) {
   let on = false;
-  const reset = () => { on = false; btn.textContent = "▶ Play"; btn.classList.remove("on"); };
+  const label = (icon, text) => { btn.innerHTML = `${iconSvg(icon, { size: 15, cls: "icon-solid" })}${esc(t(text))}`; };
+  const reset = () => { on = false; label("play", "play"); btn.classList.remove("on"); };
   btn.addEventListener("click", () => {
     if (on) { stopScore(); reset(); return; }
     document.querySelectorAll(".play.on").forEach(b => b !== btn && b.click());
     on = true;
-    btn.textContent = "■ Stop";
+    label("stop", "stop");
     btn.classList.add("on");
     playScore(getScore(), getBpm(), reset);
   });
-  btn.textContent = "▶ Play";
+  label("play", "play");
   return reset;
 }
 

@@ -3,6 +3,7 @@ import { languagePaths } from "../../../i18n/languages.js";
 export const getStaticPaths = languagePaths;
 import Base from "../../../layouts/Base.astro";
 import PageHeader from "../../../components/PageHeader.astro";
+import Icon from "../../../components/Icon.astro";
 import { pageI18n } from "../../../i18n/index.js";
 const { t } = pageI18n(Astro);
 import { FINGER_COLORS } from "../../../scripts/tabs/guitar.js";
@@ -82,10 +83,10 @@ import "../../../styles/tabs.css";
   <Fragment slot="after">
 <div class="tp-transport" role="toolbar" aria-label="Playback">
   <div class="tp-transport-inner">
-    <button class="tp-btn" id="prevBtn" aria-label="Previous note">⏮</button>
-    <button class="tp-btn tp-play" id="playBtn" aria-label="Play">▶</button>
-    <button class="tp-btn" id="stopBtn" aria-label="Back to start">⏹</button>
-    <button class="tp-btn" id="nextBtn" aria-label="Next note">⏭</button>
+    <button class="tp-btn" id="prevBtn" aria-label="Previous note"><Icon name="skipBack" size={18} class="icon-solid" /></button>
+    <button class="tp-btn tp-play" id="playBtn" aria-label="Play"><Icon name="play" size={20} class="icon-solid" /></button>
+    <button class="tp-btn" id="stopBtn" aria-label="Back to start"><Icon name="stop" size={16} class="icon-solid" /></button>
+    <button class="tp-btn" id="nextBtn" aria-label="Next note"><Icon name="skipForward" size={18} class="icon-solid" /></button>
     <div class="tp-seek">
       <input type="range" id="seekBar" min="0" max="1000" value="0" aria-label="Position">
       <span id="posLabel" class="tp-pos">Bar 1/1 · 0:00 / 0:00</span>

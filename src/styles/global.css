@@ -223,6 +223,7 @@ code { font-family: "Space Grotesk", ui-monospace, monospace; }
   box-shadow: var(--shadow-accent);
 }
 .icon { display: block; flex: 0 0 auto; }
+.icon-solid { fill: currentColor; }   /* playback controls read better filled */
 .nav-logo { color: var(--text-on-accent); }
 .nav-crumb { color: var(--text-secondary); font-weight: 500; font-size: 16px; }
 .nav-crumb::before { content: "/"; margin: 0 8px 0 2px; opacity: .5; }
@@ -233,14 +234,14 @@ code { font-family: "Space Grotesk", ui-monospace, monospace; }
 }
 .nav-link:hover, .nav-menu > summary:hover { color: var(--text-strong); background: var(--tint-2); }
 .nav-link.active, .nav-menu.active > summary { color: var(--text-strong); background: var(--accent-soft); }
-.nav-donate { color: var(--text-accent-2); }
+.nav-donate { color: var(--text-accent-2); display: inline-flex; align-items: center; gap: 6px; }
 .nav-donate:hover { background: rgba(236, 72, 153, .14); }
 .nav-donate.active { background: rgba(236, 72, 153, .18); }
 
 .nav-menu { position: relative; }
 .nav-menu > summary { list-style: none; display: flex; align-items: center; gap: 6px; }
 .nav-menu > summary::-webkit-details-marker { display: none; }
-.nav-menu > summary::after { content: "▾"; font-size: 12px; opacity: .7; }
+.nav-menu > summary .nav-caret { opacity: .7; }
 .nav-menu-list {
   position: absolute; right: 0; top: calc(100% + 8px); z-index: 60;
   min-width: 290px; padding: 8px; margin: 0; list-style: none;

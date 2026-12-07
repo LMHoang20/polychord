@@ -3,6 +3,7 @@ import { languagePaths } from "../../../i18n/languages.js";
 export const getStaticPaths = languagePaths;
 import Base from "../../../layouts/Base.astro";
 import PageHeader from "../../../components/PageHeader.astro";
+import Icon from "../../../components/Icon.astro";
 import { pageI18n } from "../../../i18n/index.js";
 const { t } = pageI18n(Astro);
 import InstrumentSelect from "../../../components/InstrumentSelect.astro";
@@ -26,13 +27,13 @@ import "../../../styles/jazz.css";
           <label for="upper">Upper chord</label>
           <div class="input-row">
             <input id="upper" value="D" autocomplete="off" spellcheck="false">
-            <button class="play-btn" data-click="playUpper" title="Play the upper chord" aria-label="Play the upper chord">▶</button>
+            <button class="play-btn" data-click="playUpper" title="Play the upper chord" aria-label="Play the upper chord"><Icon name="play" size={18} class="icon-solid" /></button>
           </div>
           <div class="poly-line" aria-hidden="true"></div>
           <label for="lower">Lower chord</label>
           <div class="input-row">
             <input id="lower" value="C7" autocomplete="off" spellcheck="false">
-            <button class="play-btn" data-click="playLower" title="Play the lower chord" aria-label="Play the lower chord">▶</button>
+            <button class="play-btn" data-click="playLower" title="Play the lower chord" aria-label="Play the lower chord"><Icon name="play" size={18} class="icon-solid" /></button>
           </div>
         </div>
         <p class="hint pc-help">A root (A–G, # or b) and a quality: m, dim, aug, 7, maj7, m7, m7b5, dim7, sus2, sus4, mMaj7.</p>
@@ -58,7 +59,7 @@ import "../../../styles/jazz.css";
           <label for="optInstrument">Instrument</label>
           <InstrumentSelect />
         </div>
-        <button class="btn btn-teal" data-click="playCurrent">▶ Play</button>
+        <button class="btn btn-teal" data-click="playCurrent"><Icon name="play" size={16} class="icon-solid" />Play</button>
       </div>
     </section>
 

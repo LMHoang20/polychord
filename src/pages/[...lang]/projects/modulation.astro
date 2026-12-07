@@ -3,6 +3,7 @@ import { languagePaths } from "../../../i18n/languages.js";
 export const getStaticPaths = languagePaths;
 import Base from "../../../layouts/Base.astro";
 import PageHeader from "../../../components/PageHeader.astro";
+import Icon from "../../../components/Icon.astro";
 import InstrumentSelect from "../../../components/InstrumentSelect.astro";
 import "../../../styles/jazz.css";
 import { pageI18n } from "../../../i18n/index.js";
@@ -45,8 +46,8 @@ const { t } = pageI18n(Astro, ["site", "modulation"]);
       </div>
     </div>
     <div class="actions-row">
-      <button class="btn btn-primary" data-click="newExercise">{t("newEx")}</button>
-      <button class="btn btn-teal" data-click="playExercise">{t("play")}</button>
+      <button class="btn btn-primary" data-click="newExercise"><Icon name="dice" size={18} />{t("newEx")}</button>
+      <button class="btn btn-teal" data-click="playExercise"><Icon name="play" size={16} class="icon-solid" />{t("play")}</button>
     </div>
   </section>
 

@@ -4,6 +4,7 @@
    grades the user's transcription. The page calls init().
    ============================================================ */
 import { NOTE_MAP, NOTE_NAMES, CHORD_QUALITIES } from "./theory.js";
+import { iconSvg } from "../../icons.js";
 import { getCtx, stopAllAudio, setInstrument, playMidiNotes, playChordSequence } from "../shared/audio.js";
 import { $, pulse, bindActions } from "../shared/dom.js";
 import { t } from "../shared/i18n.js";
@@ -141,7 +142,7 @@ export function renderSlots(){
     <div class="slot" id="wrap${i}">
       <div class="slot-head">
         <span class="slot-num">${i+1}</span>
-        <button class="play-btn slot-play" data-click="playSlot" data-i="${i}" title="${fill("playChord",i+1)}" aria-label="${fill("playChord",i+1)}">▶</button>
+        <button class="play-btn slot-play" data-click="playSlot" data-i="${i}" title="${fill("playChord",i+1)}" aria-label="${fill("playChord",i+1)}">${iconSvg("play",{size:16,cls:"icon-solid"})}</button>
       </div>
       <input id="slot${i}" class="slot-input" placeholder="?" autocomplete="off" spellcheck="false" data-keydown="slotKey" data-i="${i}">
       <div class="slot-mark" id="mark${i}"></div>
@@ -234,8 +235,8 @@ export function checkAnswers(){
     const wrap=document.getElementById("wrap"+i);
     const mark=document.getElementById("mark"+i);
     wrap.classList.remove("correct","wrong","revealed");
-    if(ok){ correct++; wrap.classList.add("correct"); mark.className="slot-mark ok"; mark.textContent="✓"; }
-    else  { wrap.classList.add("wrong");   mark.className="slot-mark no"; mark.textContent="✗"; }
+    if(ok){ correct++; wrap.classList.add("correct"); mark.className="slot-mark ok"; mark.innerHTML=iconSvg("check",{size:18}); }
+    else  { wrap.classList.add("wrong");   mark.className="slot-mark no"; mark.innerHTML=iconSvg("close",{size:18}); }
   });
   const total=currentExercise.chords.length;
   const score=document.getElementById("score");

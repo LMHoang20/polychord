@@ -139,7 +139,7 @@ async function client({ lang = "en", path = "/", search = "", hash = "", embedde
 test("i18n: page scripts read the embedded strings, with plural forms", async () => {
   const { mod } = await client({ lang: "fr", embedded: strings("fr", ["site", "harmony"]) });
   assert.equal(mod.pageLanguage(), "fr");
-  assert.equal(mod.t("copied"), "Copié ✓");
+  assert.equal(mod.t("copied"), "Copié");
   assert.equal(mod.t("nope"), "nope");
   assert.equal(mod.tn("nErr", 2), "2 erreurs");
   await client({ lang: "en", embedded: strings("en", ["harmony"]) });

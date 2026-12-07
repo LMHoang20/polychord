@@ -6,7 +6,7 @@
 
      <button data-click="decode">Decode</button>
      <select data-change="setInstrument">…</select>
-     <button data-click="playSlot" data-i="3">▶</button>
+     <button data-click="playSlot" data-i="3">Play</button>
      <input data-keydown="slotKey" data-i="3">
 
      bindActions({ decode, setInstrument: el => setInstrument(el.value),

@@ -4,13 +4,14 @@
    number" button. The page calls init().
    ============================================================ */
 import { bindActions } from "./dom.js";
+import { iconSvg } from "../../icons.js";
 import { t } from "./i18n.js";
 
 export const ACCOUNT_NUMBER="16002667";   // ACB — NGUYEN SONG TOAN
 
 function flash(btn,msg){
   clearTimeout(btn._flash);
-  btn.textContent=msg;
+  btn.innerHTML=iconSvg("check",{size:17})+msg;
   btn._flash=setTimeout(()=>{ btn.textContent=t("copy"); },1500);
 }
 
