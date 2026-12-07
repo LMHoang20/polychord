@@ -95,7 +95,6 @@ body.tp-dragging .tp-open { outline: 2px dashed var(--accent); outline-offset: 4
   display: flex; align-items: center; gap: 6px; margin: 0;
   text-transform: none; letter-spacing: normal; font-size: 13px; font-weight: 600; color: var(--muted);
 }
-.tp-inline select { width: auto; padding: 8px 30px 8px 10px; font-size: 13px; border-radius: 9px; background-position: right 10px center; }
 .tp-inline input[type=number] { width: 56px; padding: 7px 8px; font-size: 13px; border-radius: 9px; }
 .tp-loop.off { opacity: .45; }
 @media (pointer: coarse) {

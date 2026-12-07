@@ -55,14 +55,16 @@ export function render(){
         <option value="number" ${cfg.type==="number"?"selected":""}>Number</option>
         <option value="word" ${cfg.type==="word"?"selected":""}>Words</option>
       </select>
-      ${cfg.type==="number"
-        ? `<label>Min</label>
-           <input type="number" value="${esc(cfg.min)}" data-change="updateCfg" data-i="${i}" data-key="min">
-           <label>Max</label>
-           <input type="number" value="${esc(cfg.max)}" data-change="updateCfg" data-i="${i}" data-key="max">`
-        : `<label>Words (comma-separated)</label>
-           <textarea data-change="updateCfg" data-i="${i}" data-key="words">${esc(cfg.words)}</textarea>`
-      }`;
+      <div class="rnd-fields">${cfg.type==="number"
+        ? `<div class="rnd-range">${rangeFields(cfg,i)}</div>`
+        // Words: the box is as tall as Min + Max would be, so every card is the
+        // same height. An invisible copy of those fields sets that height.
+        : `<div class="rnd-range rnd-ghost" aria-hidden="true" inert>${rangeFields(cfg,i)}</div>
+           <div class="rnd-words">
+             <label>Words (comma-separated)</label>
+             <textarea data-change="updateCfg" data-i="${i}" data-key="words">${esc(cfg.words)}</textarea>
+           </div>`
+      }</div>`;
     configsEl.appendChild(conf);
   });
 
@@ -76,6 +78,13 @@ export function updateCfg(i,key,value){ configs[i][key]=value; updateURL(); rend
 
 export function deleteContainer(i){
   configs.splice(i,1); values.splice(i,1); updateURL(); render();
+}
+
+function rangeFields(cfg,i){
+  return `<label>Min</label>
+    <input type="number" value="${esc(cfg.min)}" data-change="updateCfg" data-i="${i}" data-key="min">
+    <label>Max</label>
+    <input type="number" value="${esc(cfg.max)}" data-change="updateCfg" data-i="${i}" data-key="max">`;
 }
 
 export function addContainer(){

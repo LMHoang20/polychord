@@ -11,7 +11,5 @@ private/
 # Node
 node_modules
 
-# Issue bot secrets
-bot/.env
 dist
 .astro

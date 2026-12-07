@@ -22,8 +22,8 @@ export const PROJECTS = [
   {
     slug: "polychord", group: "jazz", icon: "piano", i18n: "poly",
     name: "Polychord Analyzer", short: "Polychord",
-    kicker: "Upper structures, decoded",
-    blurb: "Decode two stacked chords into an upper structure (D over C is Cmaj13(#11)), or encode an interpretation back into a polychord. Pitch-class sets, scale hints, ranked readings and playback.",
+    kicker: "Upper structures, named and split",
+    blurb: "Type two stacked chords, some notes or a chord name. It names the chord (D over C7 is C13(#11)), splits it into an upper structure over a lower chord, and plays it. Pitch-class sets, scale hints and readings from other roots.",
     tags: ["Jazz harmony", "Web Audio"],
   },
   {

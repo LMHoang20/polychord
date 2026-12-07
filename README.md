@@ -4,7 +4,7 @@ Free music tools that run in the browser, gathered on one site: **[tonypoly.verc
 
 | Project | URL | What it does |
 | --- | --- | --- |
-| **Polychord Analyzer** | `/projects/polychord` | Decodes two stacked chords into an upper structure (e.g. D over C → Cmaj13(#11)), or encodes an interpretation back into a polychord. Shows the pitch-class set, a scale hint and ranked chord interpretations, and plays everything back. |
+| **Polychord Analyzer** | `/projects/polychord` | Type two stacked chords, a list of notes or a chord name; switching between them carries the chord over. It names the chord (D over C7 → C13(#11)), splits it into an upper structure over a lower chord, and plays it. Shows the pitch-class set, a scale hint and the same notes named from other roots. |
 | **Modulation** | `/projects/modulation` | Ear training for key changes. Generates a diatonic progression (8 chords for 2 keys, 16 for 3) that moves through 2–3 keys, optionally with a melody of chord tones, plays it, and grades your transcription. Enharmonic spellings and common quality spellings are accepted. |
 | **Multinotes** | `/projects/multinotes` | Plays up to 10 notes at once (C3–C6); you count how many of each note name you heard, whatever the octave. |
 | **Randomizer** | `/projects/randomizer` | Random practice prompts (notes, scales, frets, or any custom list). The setup lives in the URL, so you can bookmark or share it. |
@@ -39,7 +39,7 @@ npm run preview    # serve dist/
 npm test
 ```
 
-The tests need no install and no build: Node imports the real modules from `src/scripts/` (with a minimal fake DOM where a page's code needs one), so they test what ships. They cover the music-theory cores, polychord decode/encode, modulation generation and answer checking, the Randomizer's handling of shared URL configs, the Tab Player's MusicXML reader and writer and its fret search, Harmony Checker's rules, harmonizer, engraving and translations, the shared language picker, and the site structure (every project has a page, old URLs redirect, no inline handlers).
+The tests need no install and no build: Node imports the real modules from `src/scripts/` (with a minimal fake DOM where a page's code needs one), so they test what ships. They cover the music-theory cores, chord naming (every set of notes names and reads back exactly) and polychord splitting, modulation generation and answer checking, the Randomizer's handling of shared URL configs, the Tab Player's MusicXML reader and writer and its fret search, Harmony Checker's rules, harmonizer, engraving and translations, the shared language picker, and the site structure (every project has a page, old URLs redirect, no inline handlers).
 
 ## How it's built
 
@@ -58,7 +58,7 @@ src/
     chrome.js          theme toggle and Projects menu (runs on every page)
     dom.js             $, val, pulse, esc, and bindActions (data-click / data-change / … instead of onclick)
     donate.js          Donate page
-  scripts/jazz/        theory.js (pitch-class chords, no DOM), polychord.js, modulation.js, multinotes.js, randomizer.js
+  scripts/jazz/        theory.js and chordname.js (pitch-class chords and chord names, no DOM), polychord.js, modulation.js, multinotes.js, randomizer.js
   scripts/harmony/     Harmony Checker: theory, score, checker, harmonizer (no DOM); render (SVG engraving), editor, playback, i18n, app
   scripts/tabs/        musicxml.js, tab.js and export.js (no DOM), guitar.js (tab SVG and animated guitar canvas), player.js
   styles/global.css    theme tokens (light and dark) and the shared components
@@ -69,13 +69,12 @@ public/                copied as is: favicons, manifest
   fonts/Bravura.woff2  music font for the Harmony Checker
 test/                  node:test suites (the Harmony Checker's in test/harmony/)
 vercel.json            hosting: build, clean URLs, redirects from old URLs, security headers (CSP etc.)
-bot/                   issue bot that runs in Docker with Claude Code (not deployed)
 ```
 
 Conventions:
 
 - **Modules.** Every script is an ES module with explicit imports. Logic modules don't touch the DOM, so tests import them directly. A project's page module exports `init()`, and its `.astro` page calls it from a bundled `<script>`.
-- **Events.** No inline `onclick=` handlers. Markup names an action (`data-click="decode"`, `data-change`, `data-input`, `data-keydown`) and the page maps names to functions with `bindActions()`, or wires elements with `addEventListener`.
+- **Events.** No inline `onclick=` handlers. Markup names an action (`data-click="playCurrent"`, `data-change`, `data-input`, `data-keydown`) and the page maps names to functions with `bindActions()`, or wires elements with `addEventListener`.
 - **Styles.** Colours come only from the tokens in `global.css`, which have light and dark values, so every page follows the theme. The Harmony Checker's rules are scoped under `.hm`.
 - **Strings.** English is written in the page. Elements with `data-i18n="key"` are translated from the site's or the project's dictionary.
 - **A new project:** add an entry to `src/site.js` (it then appears in the nav menu and on the home page), create `src/pages/projects/<slug>.astro` using `Base` with `project="<slug>"`, and put its scripts in `src/scripts/<slug>/`.
@@ -95,33 +94,9 @@ vercel          # preview
 vercel --prod   # production
 ```
 
-## Issue bot
+## Change requests
 
-People on an allowlist can get changes made without writing code. A bot implements their request and opens a pull request that closes the issue. A maintainer still reviews and merges it.
-
-The bot can run two ways. Turn on only one, or both will answer:
-
-- **Docker + Claude Code** (`bot/`): runs on your own machine and polls GitHub. See [bot/README.md](bot/README.md).
-- **GitHub Actions + Gemini** (`.github/workflows/issue-bot.yml`): runs on GitHub, set up below. Gemini's free tier allows only 20 requests a day, which isn't enough for one change, so it needs billing turned on. Turn it off with `gh workflow disable issue-bot.yml`.
-
-Either way:
-
-- **Ask:** open any issue (the *Change request* form helps, but a plain issue works too, e.g. from the mobile app), or comment `/bot <what you want>` on any issue. The repo owner can also comment `/bot` to hand an issue to the bot.
-- **Check:** the bot replies with a link to the PR, where Vercel posts a preview link.
-- **Revise:** comment `/bot <what to change>` on the bot's PR.
-
-The AI only gets to read and edit files and run `npm test`. Only changes to `src/`, `public/`, `test/` and `README.md` are kept, and the AI never holds a GitHub token. The tests need no install, so the AI can run them; building the site is left to CI and the Vercel preview. Both versions read the allowlist from the `ISSUE_BOT_ALLOWLIST` repo variable.
-
-GitHub Actions setup (once):
-
-```sh
-gh variable set ISSUE_BOT_ALLOWLIST --body '["some-login"]'   # JSON array of GitHub logins
-gh secret set GEMINI_API_KEY                                  # key from aistudio.google.com/apikey
-gh api -X PUT repos/{owner}/{repo}/actions/permissions/workflow \
-  -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true
-```
-
-The last command lets Actions open pull requests. Optionally set the `GEMINI_MODEL` variable to choose a model. Vercel previews must be public for the requester to see them: in the Vercel project, open **Settings → Deployment Protection** and turn off **Vercel Authentication**.
+Not a coder? Open an issue describing what you'd like (the *Change request* form helps, but a plain issue works too, e.g. from the mobile app). If you're on the maintainer's list, a bot replies within a few minutes with a pull request and a preview link; comment `/bot <what to change>` on that pull request to revise it. A maintainer still reviews and merges every change.
 
 ## Contributing
 

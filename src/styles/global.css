@@ -181,13 +181,11 @@ code { font-family: "Space Grotesk", ui-monospace, monospace; }
 .nav-menu-list .pm-name { font-weight: 600; font-size: 14.5px; }
 .nav-menu-list .pm-sub { font-size: 12.5px; color: var(--muted); }
 
-.nav-select, .theme-btn {
-  width: auto; padding: 8px 12px; font: 600 14px "Inter", sans-serif;
+.theme-btn {
+  width: auto; padding: 7px 11px; font: 600 14px "Inter", sans-serif;
   border: 1px solid var(--border); border-radius: 10px;
-  background-color: var(--panel); color: var(--ink); cursor: pointer;
+  background-color: var(--tint-1); color: var(--ink); cursor: pointer; min-width: 40px;
 }
-.nav-select { padding-right: 30px; background-position: right 10px center; }
-.theme-btn { min-width: 40px; }
 
 /* ---------- Footer ---------- */
 .foot {
@@ -196,7 +194,7 @@ code { font-family: "Space Grotesk", ui-monospace, monospace; }
 }
 .foot-inner {
   max-width: 1180px; margin: 0 auto; padding: 22px 20px 30px;
-  display: flex; gap: 10px 24px; flex-wrap: wrap; justify-content: space-between;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;   /* two lines, same left edge */
 }
 .foot a { color: var(--muted); }
 .foot a:hover { color: var(--ink-strong); }
@@ -250,7 +248,7 @@ label, .label {
   color: var(--muted); margin-bottom: 8px;
 }
 input, textarea, select {
-  width: 100%; padding: 13px 15px; font-size: 16px; font-family: inherit;
+  width: 100%; padding: 13px 15px; font-size: 16px; line-height: 1.25; font-family: inherit;
   color: var(--ink); background-color: var(--tint-1);
   border: 1px solid var(--border); border-radius: 12px; outline: none;
   transition: border-color .15s, box-shadow .15s, background-color .15s;
@@ -262,12 +260,40 @@ input:focus, textarea:focus, select:focus {
 button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: .75; }
 textarea { resize: none; }
+/* Dropdowns: one look everywhere, in two sizes. Full width in forms; .compact
+   (and the nav, toolbars and inline controls) sizes to its text. */
 select {
-  padding-right: 42px; cursor: pointer; appearance: none; -webkit-appearance: none;
+  --sel-y: 13px; --sel-x: 15px;
+  padding: var(--sel-y) calc(var(--sel-x) + 22px) var(--sel-y) var(--sel-x);
+  font-weight: 500; cursor: pointer; appearance: none; -webkit-appearance: none;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a09fb8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
-  background-repeat: no-repeat; background-position: right 16px center;
+  background-repeat: no-repeat; background-position: right var(--sel-x) center;
 }
+select:hover:not(:focus) { border-color: var(--accent-line); }
 select option { background: var(--panel); color: var(--ink); }
+select.compact, .nav-select, .tp-inline select, .hm select {
+  --sel-y: 7px; --sel-x: 11px;
+  width: auto; font-size: 14px; border-radius: 10px;
+}
+/* iOS zooms the page into any field under 16px when it's tapped. */
+@media (pointer: coarse) {
+  select.compact, .nav-select, .tp-inline select, .hm select { font-size: 16px; }
+}
+
+/* Tabs that switch what a panel shows (role="tablist" of role="tab" buttons) */
+.segmented {
+  display: flex; gap: 4px; padding: 4px; width: fit-content; max-width: 100%;
+  background: var(--tint-1); border: 1px solid var(--border); border-radius: 13px;
+}
+.segmented [role=tab] {
+  flex: 1 1 auto; border: 0; background: none; color: var(--muted); font: 600 14.5px "Inter", sans-serif;
+  padding: 9px 16px; border-radius: 9px; cursor: pointer; white-space: nowrap; transition: color .15s, background .15s;
+}
+.segmented [role=tab]:hover { color: var(--ink-strong); }
+.segmented [role=tab][aria-selected=true] {
+  color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: var(--shadow-accent);
+}
+@media (max-width: 420px) { .segmented { width: 100%; } .segmented [role=tab] { padding: 9px 10px; } }
 .input-invalid, .input-invalid:focus { border-color: var(--err); background-color: var(--err-soft); }
 .input-invalid:focus { box-shadow: 0 0 0 4px var(--err-soft); }
 
@@ -447,5 +473,5 @@ tbody tr:hover { background: var(--tint-1); }
 /* Touch screens (phones, iPads): bigger targets for the small native controls. */
 @media (pointer: coarse) {
   input[type=checkbox], input[type=radio] { width: 20px; height: 20px; }
-  .foot a { display: inline-block; padding: 6px 0; }
+  .foot p { line-height: 2; }   /* taller lines = bigger link targets, both lines alike */
 }

@@ -4,27 +4,57 @@ import { existsSync, readFileSync } from "node:fs";
 import { load } from "./load.js";
 
 /* ---------- Polychord ---------- */
-test("polychord: default C / D decodes to Cmaj13(#11)", async () => {
-  const p = await load(["shared/audio.js", "jazz/polychord.js"], { fields: { lower: "C", upper: "D" } });
-  assert.equal(p.el("interp").value, "Cmaj13(#11)");
-  assert.equal(p.el("decodeBtn").disabled, false);
-  assert.match(p.el("result").innerHTML, /Pitch Collection/);
+const poly = fields => load(["shared/audio.js", "jazz/polychord.js"], { fields: { lower: "C7", upper: "D", ...fields } });
+
+test("polychord: D over C7 reads as C13(#11), upper structure II", async () => {
+  const p = await poly();
+  assert.equal(p.get("current.name"), "C13(#11)");
+  assert.match(p.el("reading").innerHTML, /C13\(#11\)/);
+  assert.match(p.el("reading").innerHTML, /Upper structure II/);
+  assert.match(p.el("result").innerHTML, /Other Roots/);
+  assert.equal(p.el("inputMsg").hidden, true);
 });
 
-test("polychord: encode builds the polychord back from an interpretation", async () => {
-  const p = await load(["shared/audio.js", "jazz/polychord.js"], { fields: { lower: "C", upper: "D" } });
-  p.el("interp").value = "G13";
-  p.get("encode")();
-  assert.equal(p.el("lower").value, "G");
-  assert.equal(p.el("upper").value, "E");
-  assert.equal(p.el("interp").value, "G13");
+test("polychord: Em over C names Cmaj7 and switching tabs brings back Em over C", async () => {
+  const p = await poly({ lower: "C", upper: "Em" });
+  assert.equal(p.get("current.name"), "Cmaj7");
+  p.get("setMode")("name");
+  assert.equal(p.el("chordName").value, "Cmaj7");
+  p.el("lower").value = p.el("upper").value = "";
+  p.get("setMode")("chords");
+  assert.equal(p.el("lower").value, "C");
+  assert.equal(p.el("upper").value, "Em");
+  assert.equal(p.get("current.name"), "Cmaj7");
 });
 
-test("polychord: invalid chords disable Decode", async () => {
-  const p = await load(["shared/audio.js", "jazz/polychord.js"], { fields: { lower: "C", upper: "Dsus9" } });
-  assert.equal(p.get("refreshValidation")(), false);
-  assert.equal(p.el("decodeBtn").disabled, true);
-  assert.match(p.el("validationMsg").textContent, /upper chord/);
+test("polychord: a chord name splits into two chords; notes use the first as the root", async () => {
+  const p = await poly();
+  p.get("setMode")("name");
+  p.el("chordName").value = "C7(#9,b13)";
+  p.get("update")();
+  assert.deepEqual(p.data("[current.split.upper, current.split.lower]"), ["Ab", "C7"]);
+  p.get("setMode")("notes");
+  assert.equal(p.el("notes").value, "C Eb E G Ab Bb");
+  p.el("notes").value = "A C E G";
+  p.get("update")();
+  assert.equal(p.get("current.name"), "Am7");
+  p.el("notes").value = "C G";
+  p.get("update")();
+  assert.equal(p.get("current.name"), "C5");
+  assert.equal(p.get("current.split"), null);
+  assert.match(p.el("reading").innerHTML, /don't split into two chords/);
+});
+
+test("polychord: input it can't read shows why and keeps the last result", async () => {
+  const p = await poly({ upper: "Dsus9" });
+  assert.equal(p.get("update")(), false);
+  assert.equal(p.el("inputMsg").hidden, false);
+  assert.match(p.el("inputMsg").textContent, /the upper chord/);
+  assert.equal(p.el("upper").classList.contains("input-invalid"), true);
+  p.get("setMode")("name");
+  p.el("chordName").value = "Cmaj7(#4)";
+  assert.equal(p.get("update")(), false);
+  assert.match(p.el("inputMsg").textContent, /chord name/);
 });
 
 /* ---------- Modulation ---------- */

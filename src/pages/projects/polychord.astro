@@ -5,73 +5,62 @@ import InstrumentSelect from "../../components/InstrumentSelect.astro";
 import "../../styles/jazz.css";
 ---
 <Base title="Polychord Analyzer" project="polychord"
-  description="Decode two chords into an upper structure, or encode an interpretation back into a polychord — with pitch-class sets, scale hints and audio playback.">
+  description="Name a polychord, or split any chord into an upper structure over a lower chord — from two chords, a list of notes or a chord symbol, with audio playback.">
 
   <PageHeader icon="piano" title="Polychord Analyzer"
-    subtitle="Decode chords into an upper structure — or encode one back into a polychord. Hear it all play." />
+    subtitle="Type two chords, some notes or a chord name. See what it is, how it splits into an upper structure, and hear it." />
 
-  <div class="workspace">
-    <!-- Left: inputs → Decode -->
-    <div class="col">
-      <section class="panel">
-        <h2>Polychord Input</h2>
-        <p class="hint">Two chords (e.g. C, Dm, G7, Fmaj7). Press ▶ to hear each — or both stacked.</p>
-        <div class="options-row">
-          <div>
-            <label for="optInstrument">Instrument</label>
-            <InstrumentSelect />
+  <div class="pc-layout">
+    <section class="panel pc-input">
+      <div class="segmented" role="tablist" aria-label="What you're typing">
+        <button role="tab" id="tab-chords" aria-controls="mode-chords" aria-selected="true" data-click="setMode" data-mode="chords">Two chords</button>
+        <button role="tab" id="tab-notes" aria-controls="mode-notes" aria-selected="false" tabindex="-1" data-click="setMode" data-mode="notes">Notes</button>
+        <button role="tab" id="tab-name" aria-controls="mode-name" aria-selected="false" tabindex="-1" data-click="setMode" data-mode="name">Chord name</button>
+      </div>
+
+      <div id="mode-chords" class="pc-mode" role="tabpanel" aria-labelledby="tab-chords">
+        <div class="poly-stack">
+          <label for="upper">Upper chord</label>
+          <div class="input-row">
+            <input id="upper" value="D" autocomplete="off" spellcheck="false">
+            <button class="play-btn" data-click="playUpper" title="Play the upper chord" aria-label="Play the upper chord">▶</button>
+          </div>
+          <div class="poly-line" aria-hidden="true"></div>
+          <label for="lower">Lower chord</label>
+          <div class="input-row">
+            <input id="lower" value="C7" autocomplete="off" spellcheck="false">
+            <button class="play-btn" data-click="playLower" title="Play the lower chord" aria-label="Play the lower chord">▶</button>
           </div>
         </div>
-        <div class="chord-grid">
-          <div>
-            <label for="lower">Lower Chord</label>
-            <div class="input-row">
-              <input id="lower" value="C">
-              <button class="play-btn" data-click="playLower" title="Play lower chord" aria-label="Play lower chord">▶</button>
-            </div>
-          </div>
-          <div>
-            <label for="upper">Upper Chord</label>
-            <div class="input-row">
-              <input id="upper" value="D">
-              <button class="play-btn" data-click="playUpper" title="Play upper chord" aria-label="Play upper chord">▶</button>
-            </div>
-          </div>
+        <p class="hint pc-help">A root (A–G, # or b) and a quality: m, dim, aug, 7, maj7, m7, m7b5, dim7, sus2, sus4, mMaj7.</p>
+      </div>
+
+      <div id="mode-notes" class="pc-mode" role="tabpanel" aria-labelledby="tab-notes" hidden>
+        <label for="notes">Notes</label>
+        <input id="notes" placeholder="C E G Bb D F#" autocomplete="off" spellcheck="false">
+        <p class="hint pc-help">Separated by spaces. The first note is the root.</p>
+      </div>
+
+      <div id="mode-name" class="pc-mode" role="tabpanel" aria-labelledby="tab-name" hidden>
+        <label for="chordName">Chord name</label>
+        <input id="chordName" list="nameList" placeholder="Cmaj13(#11)" autocomplete="off" spellcheck="false">
+        <datalist id="nameList"></datalist>
+        <p class="hint pc-help">Any chord symbol: Cmaj7, G13, F7(b9,#11), Dm9, Bbmaj7#11, C7alt…</p>
+      </div>
+
+      <p id="inputMsg" class="validation-msg" role="alert" hidden></p>
+
+      <div class="pc-play-row">
+        <div class="pc-instrument">
+          <label for="optInstrument">Instrument</label>
+          <InstrumentSelect />
         </div>
-        <button class="btn btn-teal play-poly" data-click="playPolychord">🔊 Play Polychord</button>
-      </section>
+        <button class="btn btn-teal" data-click="playCurrent">▶ Play</button>
+      </div>
+    </section>
 
-      <section class="panel">
-        <h2>Direct Notes Input</h2>
-        <p class="hint">Or type raw notes to analyze directly (overrides the chords above).</p>
-        <textarea id="directNotes" rows="1" placeholder="C D E F# G A" aria-label="Notes"></textarea>
-      </section>
-
-      <div id="validationMsg" class="validation-msg"></div>
-      <button id="decodeBtn" class="btn btn-primary decode-btn" data-click="decode">Decode &rarr;</button>
-    </div>
-
-    <!-- Right: Upper Structure ← Encode -->
-    <div class="col">
-      <section class="panel us-panel">
-        <h2>Upper Structure</h2>
-        <p class="hint"><b>Decode</b> reads the chords on the left. Or type an interpretation here and <b>Encode</b> to build the polychord.</p>
-
-        <label for="interp">Interpretation</label>
-        <input id="interp" list="interpList" value="Cmaj13(#11)" placeholder="e.g. Cmaj13(#11)" autocomplete="off" spellcheck="false">
-        <datalist id="interpList"></datalist>
-
-        <div id="usDisplay" class="us-display"></div>
-
-        <div class="us-actions">
-          <button class="btn btn-teal" data-click="playPolychord" title="Play the polychord">▶ Play</button>
-          <button id="encodeBtn" class="btn btn-teal encode-btn" data-click="encode">&larr; Encode</button>
-        </div>
-      </section>
-    </div>
+    <section class="panel pc-reading" id="reading" aria-live="polite"></section>
   </div>
-
-  <p class="flow-hint">Decode → detect · ← Encode build &nbsp;|&nbsp; go back and forth between the two</p>
 
   <div id="result"></div>
 

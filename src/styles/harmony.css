@@ -45,11 +45,10 @@
 /* ---------- Compact controls ---------- */
 .hm .field { display: inline-flex; align-items: center; gap: 8px; margin: 0; text-transform: none; letter-spacing: normal; }
 .hm .field-label { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: none; letter-spacing: normal; }
-.hm select, .hm input[type=number], .hm input[type=text] {
-  width: auto; font: 500 14px "Inter", sans-serif; color: var(--ink); background-color: var(--panel);
-  border-radius: 9px; padding: 7px 10px;
+/* Selects get the site's compact size (global.css); the small inputs match it. */
+.hm input[type=number], .hm input[type=text] {
+  width: auto; font: 500 14px "Inter", sans-serif; border-radius: 10px; padding: 7px 11px;
 }
-.hm select { padding-right: 30px; background-position: right 10px center; }
 .hm input[type=number] { width: 70px; }
 .hm .ed-staff:focus-visible, .hm .issue:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
