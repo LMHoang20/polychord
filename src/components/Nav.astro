@@ -1,7 +1,8 @@
 ---
 // The top bar: brand, current project, Home, the Projects menu, Donate,
 // language and theme. Built from site.js, so a new project only needs an entry there.
-import { SITE, PROJECTS, projectUrl, project as find } from "../site.js";
+import Icon from "./Icon.astro";
+import { SITE, MENU, projectUrl, project as find } from "../site.js";
 
 const { project, active } = Astro.props;
 const current = project && find(project);
@@ -9,7 +10,7 @@ const current = project && find(project);
 <nav class="nav" aria-label="Main">
   <div class="nav-inner">
     <a class="nav-brand" href="/">
-      <span class="nav-logo" aria-hidden="true">🎹</span>
+      <span class="nav-logo"><Icon name="piano" size={20} /></span>
       <span>{SITE.name}</span>
       {current && <span class="nav-crumb" data-i18n={current.i18n}>{current.short}</span>}
     </a>
@@ -17,10 +18,10 @@ const current = project && find(project);
     <details class:list={["nav-menu", { active: Boolean(current) || active === "projects" }]}>
       <summary data-i18n="projects">Projects</summary>
       <ul class="nav-menu-list">
-        {PROJECTS.map(p => (
+        {MENU.map(p => (
           <li>
             <a href={projectUrl(p.slug)} class:list={{ active: p.slug === project }} aria-current={p.slug === project ? "page" : undefined}>
-              <span class="pm-icon" aria-hidden="true">{p.icon}</span>
+              <span class="pm-icon"><Icon name={p.icon} size={19} /></span>
               <span class="pm-name" data-i18n={p.i18n}>{p.name}</span>
               <span class="pm-sub">{p.kicker}</span>
             </a>

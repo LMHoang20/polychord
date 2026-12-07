@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { deflateRawSync } from "node:zlib";
 import { load } from "./load.js";
 
-const core = () => load(["tabs/musicxml.js", "tabs/tab.js"], {
+const core = () => load(["tabs/musicxml.js", "tabs/tab.js", "tabs/export.js"], {
   globals: { TextDecoder, DecompressionStream, Blob, Response },
 });
 const publicFile = path => readFileSync(new URL(`../public/${path}`, import.meta.url), "utf8");
@@ -261,7 +261,8 @@ test("tab: the examples come out playable, without warnings", async () => {
   const [a3, b2] = t.notes.filter(n => n.start === 6).sort((x, y) => x.string - y.string);
   assert.deepEqual([a3.string, a3.fret, b2.string, b2.fret], [3, 2, 5, 2]);
   assert.ok(b2.finger < a3.finger);
-  const o = c.data(`tabulate(parseTextTab(${JSON.stringify(publicFile("assets/tabs/ode-to-joy.txt"))}),{})`);
+  const o = c.data(`tabulate(readMusicXml(${JSON.stringify(publicFile("assets/tabs/ode-to-joy.musicxml"))}).parts[0].song,{})`);
+  assert.equal(o.notes.length, 38);
   assert.deepEqual(o.warnings, []);
   assertPlayable(o, "ode");
 });
@@ -321,54 +322,107 @@ test("tab: a capo moves everything up and frets count from the capo", async () =
   assertPlayable(t);
 });
 
-/* ---------- Text tab ---------- */
-test("text tab: spacing becomes rhythm inside each bar", async () => {
+/* ---------- MusicXML out ---------- */
+// Tab a song, write it as MusicXML, read that back and tab it again.
+async function roundTrip(c, song, opts = {}) {
+  c.get("(s,o)=>{ globalThis.__a=tabulate(s,o); globalThis.__x=toMusicXml(__a,o); globalThis.__b=tabulate(readMusicXml(__x).parts[0].song,{}); }")(song, opts);
+  return { a: c.data("__a"), b: c.data("__b"), xml: c.get("__x") };
+}
+const r6 = x => Math.round(x * 1e6) / 1e6;   // triplets: 1/3 + 1/3 isn't quite 2/3 in floating point
+const noteKey = n => `${r6(n.start)}:${r6(n.dur)}:${n.midi}:${n.string}:${n.fret}:${n.finger}`;
+const barKey = m => `${m.start}:${m.length}:${m.beats}/${m.beatType}`;
+
+test("MusicXML out: the étude reads back the same, note for note", async () => {
   const c = await core();
-  const s = c.data(`parseTextTab(${JSON.stringify(publicFile("assets/tabs/ode-to-joy.txt"))})`);
-  assert.equal(s.title, "Ode to Joy (Beethoven) — melody with bass");
-  assert.equal(s.measures.length, 8);
-  assert.deepEqual(s.tuning, [64, 59, 55, 50, 45, 40]);
-  const bar1 = s.notes.filter(n => n.start < 4).map(n => [n.start, n.string, n.fret]);
-  assert.deepEqual(bar1, [[0, 1, 0], [0, 5, 3], [1, 1, 0], [2, 1, 1], [3, 1, 3]]);
-  // Bar 4: dotted quarter, eighth, half
-  assert.deepEqual(s.notes.filter(n => n.start >= 12 && n.start < 16 && n.string < 5).map(n => n.start), [12, 13.5, 14]);
+  const song = c.data(`readMusicXml(${JSON.stringify(publicFile("assets/tabs/etude-e-minor.musicxml"))}).parts[0].song`);
+  const { a, b, xml } = await roundTrip(c, song);
+  assert.deepEqual(b.notes.map(noteKey), a.notes.map(noteKey));
+  assert.deepEqual(b.measures.map(barKey), a.measures.map(barKey));
+  assert.deepEqual(b.tempos, [{ beat: 0, qpm: 84 }]);
+  assert.deepEqual(b.tuning, a.tuning);
+  assert.equal(b.title, "Étude in E minor");
+  assert.equal(b.composer, "TonyPoly example");
+  // A notation staff and a TAB staff, the TAB with the tuning
+  assert.match(xml, /<staves>2<\/staves>/);
+  assert.match(xml, /<clef number="2"><sign>TAB<\/sign>/);
+  assert.match(xml, /<staff-tuning line="1"><tuning-step>E<\/tuning-step><tuning-octave>2<\/tuning-octave>/);
 });
 
-test("text tab: tunings from string names, bass and 7-string tabs", async () => {
+test("MusicXML out: pickups, time changes, ties over the bar, triplets, voices, capo, tuning", async () => {
   const c = await core();
-  const parse = t => c.data(`parseTextTab(${JSON.stringify(t)})`);
-  const lines = names => names.map((n, i) => `${n}|--${i}--|`).join("\n");
-  assert.deepEqual(parse(lines(["e", "B", "G", "D", "A", "D"])).tuning, [64, 59, 55, 50, 45, 38]);
-  assert.deepEqual(parse(lines(["D", "A", "G", "D", "A", "D"])).tuning, [62, 57, 55, 50, 45, 38]);
-  assert.deepEqual(parse(lines(["G", "D", "A", "E"])).tuning, [43, 38, 33, 28]);
-  assert.deepEqual(parse(lines(["e", "B", "G", "D", "A", "E", "B"])).tuning, [64, 59, 55, 50, 45, 40, 35]);
-  // Not a preset: built upward from the lowest string
-  assert.deepEqual(parse(lines(["e", "B", "G", "D", "G", "C"])).tuning, [64, 59, 55, 50, 43, 36]);
-  // No names: standard tuning
-  assert.deepEqual(parse("|--0--|\n|--1--|\n|--0--|\n|--2--|\n|--3--|\n|-----|").tuning, [64, 59, 55, 50, 45, 40]);
+  const dropD = [64, 59, 55, 50, 45, 38];
+  const song = {
+    title: "Odd <&> bits", composer: "", tuning: dropD, capo: 2, tempos: [{ beat: 0, qpm: 72 }, { beat: 7, qpm: 90 }], warnings: [],
+    measures: [
+      { start: 0, length: 1, beats: 3, beatType: 4, number: "0" },      // pickup
+      { start: 1, length: 3, beats: 3, beatType: 4, number: "1" },
+      { start: 4, length: 3, beats: 3, beatType: 4, number: "2" },
+      { start: 7, length: 3, beats: 6, beatType: 8, number: "3" },
+      { start: 10, length: 2, beats: 2, beatType: 4, number: "4" },
+    ],
+    notes: [
+      { start: 0.5, dur: 0.5, midi: 69 },
+      { start: 1, dur: 3, midi: 40 },                                       // held bass under…
+      { start: 1, dur: 1 / 3, midi: 64 }, { start: 4 / 3, dur: 1 / 3, midi: 66 }, { start: 5 / 3, dur: 1 / 3, midi: 67 },   // …a triplet
+      { start: 2.25, dur: 1.25, midi: 71 },                                 // 16th rest, then a tied length
+      { start: 6, dur: 2.5, midi: 62 },                                     // tied over the bar line
+      { start: 7, dur: 1.5, midi: 57 }, { start: 7, dur: 1.5, midi: 61 },   // a chord
+      { start: 11.5, dur: 0.5, midi: 66 },
+    ],
+  };
+  const { a, b, xml } = await roundTrip(c, song);
+  assert.deepEqual(b.notes.map(noteKey), a.notes.map(noteKey));
+  assert.deepEqual(b.measures.map(barKey), a.measures.map(barKey));
+  assert.deepEqual(b.tempos, [{ beat: 0, qpm: 72 }, { beat: 7, qpm: 90 }]);
+  assert.deepEqual(b.tuning, dropD);
+  assert.equal(b.capo, 2);
+  assert.equal(b.title, "Odd <&> bits");
+  assert.match(xml, /<measure number="0" implicit="yes">/);
+  assert.match(xml, /<time-modification><actual-notes>3<\/actual-notes>/);
+  assert.match(xml, /<tie type="start"\/>/);
+  assert.match(xml, /<capo>2<\/capo>/);
+  // The tempo box scales every tempo
+  const fast = await roundTrip(c, song, { tempo: 144 });
+  assert.deepEqual(fast.b.tempos, [{ beat: 0, qpm: 144 }, { beat: 7, qpm: 180 }]);
 });
 
-test("text tab: two-digit frets, bends, rules and missing bar lines", async () => {
+test("MusicXML out: a downloaded file can be edited to fix frets and fingers", async () => {
   const c = await core();
-  const parse = t => c.data(`parseTextTab(${JSON.stringify(t)})`);
-  const s = parse("e|--12b14--10--|\nB|-------------|\nG|-------------|\nD|-------------|\nA|-------------|\nE|-------------|");
-  assert.deepEqual(s.notes.map(n => n.fret), [12, 10]);
-  const ruled = parse("-------------------\ne|--0--|\nB|-----|\nG|-----|\nD|-----|\nA|-----|\nE|-----|\n-------------------");
-  assert.equal(ruled.notes.length, 1);
-  const free = parse("e-0-1-3-1-0---\nB-------------\nG-------------\nD-------------\nA-------------\nE-------------");
-  assert.deepEqual(free.notes.map(n => n.start), [0, 0.5, 1, 1.5, 2]);
-  assert.throws(() => c.get("parseTextTab")("just some words\nand chords: Am C G"), /No tab found/);
+  const song = c.data(`readMusicXml(${JSON.stringify(publicFile("assets/tabs/etude-e-minor.musicxml"))}).parts[0].song`);
+  const { xml } = await roundTrip(c, song);
+  // The A at beat 5 is on string 3, fret 2, finger 2 (on the TAB staff, staff 2)
+  const isFretted = n => /<staff>2<\/staff>/.test(n) && /<fret>[1-9]/.test(n);
+  const orig = xml.match(/<note>(?:(?!<\/note>)[^])*<\/note>/g).filter(isFretted)[3];
+  // Edit that one note (the same text can appear earlier in the file)
+  const swap = edited => { let i = -1; return xml.replace(/<note>(?:(?!<\/note>)[^])*<\/note>/g, n => isFretted(n) && ++i === 3 ? edited : n); };
+  assert.match(orig, /<pitch><step>A<\/step><octave>3<\/octave><\/pitch>.*<fingering>2<\/fingering><pluck>\w<\/pluck><string>3<\/string><fret>2<\/fret>/);
+  const reload = edited => c.data(`tabulate(readMusicXml(${JSON.stringify(swap(edited))}).parts[0].song,{})`);
+  const at5 = t => t.notes.filter(n => n.start === 5 && n.midi === 57).map(n => [n.string, n.fret, n.finger])[0];
+  assert.deepEqual(at5(reload(orig.replace("<fingering>2", "<fingering>1"))), [3, 2, 1]);
+  assert.deepEqual(at5(reload(orig.replace("<string>3</string><fret>2", "<string>4</string><fret>7"))), [4, 7, 2]);
+  // Right-hand plucks are read back too
+  const pluck = orig.match(/<pluck>(\w)<\/pluck>/)[1], other = pluck === "a" ? "m" : "a";
+  const plucked = reload(orig.replace(`<pluck>${pluck}</pluck>`, `<pluck>${other}</pluck>`));
+  assert.equal(plucked.notes.find(n => n.start === 5 && n.midi === 57).pluck, other);
+  assert.equal(c.get("readPluck")(" P "), "p");
+  assert.equal(c.get("readPluck")("x"), null);
+  // A fret that doesn't match the pitch: the pitch wins, with a warning
+  const bad = reload(orig.replace("<fret>2", "<fret>4"));
+  assert.deepEqual(at5(bad).slice(0, 2), [3, 2]);
+  assert.match(bad.warnings.join(" "), /1 note's string and fret didn't match its pitch/);
 });
 
-test("text tab: what toTextTab writes reads back the same", async () => {
+test("MusicXML out: durations, divisions and file names", async () => {
   const c = await core();
-  c.get("(x)=>{ globalThis.__t=tabulate(readMusicXml(x).parts[0].song,{}); }")(publicFile("assets/tabs/etude-e-minor.musicxml"));
-  const text = c.get("toTextTab(__t)");
-  assert.match(text, /^Étude in E minor — TonyPoly example\nTuning: E A D G B e\n/);
-  const back = c.data(`parseTextTab(${JSON.stringify(text)},{beats:3,beatType:4})`);
-  const key = n => `${n.start}:${n.string}:${n.fret}`;
-  assert.deepEqual(back.notes.map(key).sort(), c.data("__t.notes").map(key).sort());
-  assert.equal(back.title, "Étude in E minor — TonyPoly example");
+  const spell = d => c.get("spellDuration")(d).map(p => p.type + ".".repeat(p.dots) + (p.triplet ? "3" : ""));
+  assert.deepEqual(spell(1.5), ["quarter."]);
+  assert.deepEqual(spell(1 / 3), ["eighth3"]);
+  assert.deepEqual(spell(1.25), ["quarter", "16th"]);
+  assert.deepEqual(spell(5), ["whole", "quarter"]);
+  assert.equal(c.get("chooseDivisions")([1, 0.5, 0.25]), 4);
+  assert.equal(c.get("chooseDivisions")([1 / 3, 0.5]), 6);
+  assert.equal(c.get("fileName")("Étude in E minor"), "Etude-in-E-minor.musicxml");
+  assert.equal(c.get("fileName")(""), "tab.musicxml");
 });
 
 /* ---------- Time ---------- */

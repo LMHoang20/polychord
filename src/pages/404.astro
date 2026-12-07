@@ -1,9 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
 ---
 <Base title="Not found" noindex>
   <section class="hero">
-    <div class="logo" aria-hidden="true">🎵</div>
+    <div class="logo"><Icon name="note" size={40} /></div>
     <h1>Wrong note</h1>
     <p class="hero-sub">That page doesn't exist — maybe it modulated to another key.</p>
     <div class="hero-cta">

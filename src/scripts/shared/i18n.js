@@ -18,7 +18,7 @@ export const LANGUAGES = {
 export const SITE_I18N = {
   vi: {
     home: "Trang chủ", projects: "Dự án", donate: "♥ Ủng hộ",
-    poly: "Polychord", mod: "Chuyển điệu", multi: "Multi Notes", rand: "Ngẫu nhiên", tabs: "Tab guitar", harmony: "TonyMony",
+    poly: "Polychord", mod: "Chuyển điệu", multi: "Multi Notes", rand: "Ngẫu nhiên", tabs: "Tab guitar", harmony: "Kiểm tra hòa âm",
     footFree: "Miễn phí, không quảng cáo, không theo dõi.", footSource: "Mã nguồn",
     donateTitle: "Ủng hộ TonyPoly",
     donateSub: "Nếu các công cụ này giúp ích cho việc chơi nhạc và học hòa âm của bạn, bạn có thể góp một chút để giữ cho chúng luôn miễn phí và phát triển. Cảm ơn bạn! 🙏",
@@ -29,7 +29,7 @@ export const SITE_I18N = {
   },
   zh: {
     home: "首页", projects: "项目", donate: "♥ 捐赠",
-    poly: "复合和弦", mod: "转调", multi: "Multi Notes", rand: "随机器", tabs: "吉他谱", harmony: "TonyMony",
+    poly: "复合和弦", mod: "转调", multi: "Multi Notes", rand: "随机器", tabs: "吉他谱", harmony: "和声检查",
     footFree: "免费，无广告，无跟踪。", footSource: "源代码",
     donateTitle: "支持 TonyPoly",
     donateSub: "如果这些工具对你的演奏和和声学习有帮助，欢迎捐助，让它们保持免费并不断完善。谢谢！🙏",
@@ -40,7 +40,7 @@ export const SITE_I18N = {
   },
   ja: {
     home: "ホーム", projects: "プロジェクト", donate: "♥ 寄付",
-    poly: "ポリコード", mod: "転調", multi: "Multi Notes", rand: "ランダマイザー", tabs: "TAB譜", harmony: "TonyMony",
+    poly: "ポリコード", mod: "転調", multi: "Multi Notes", rand: "ランダマイザー", tabs: "TAB譜", harmony: "和声チェッカー",
     footFree: "無料・広告なし・トラッキングなし。", footSource: "ソースコード",
     donateTitle: "TonyPoly を支援",
     donateSub: "これらのツールが演奏や和声の学習に役立ったら、無料で使い続けられるよう支援していただけると嬉しいです。ありがとうございます！🙏",
@@ -51,7 +51,7 @@ export const SITE_I18N = {
   },
   ko: {
     home: "홈", projects: "프로젝트", donate: "♥ 후원",
-    poly: "폴리코드", mod: "전조", multi: "Multi Notes", rand: "랜덤", tabs: "기타 타브", harmony: "TonyMony",
+    poly: "폴리코드", mod: "전조", multi: "Multi Notes", rand: "랜덤", tabs: "기타 타브", harmony: "화성 검사기",
     footFree: "무료, 광고 없음, 추적 없음.", footSource: "소스 코드",
     donateTitle: "TonyPoly 후원하기",
     donateSub: "이 도구들이 연주와 화성 공부에 도움이 되었다면, 계속 무료로 발전할 수 있도록 후원해 주세요. 감사합니다! 🙏",
@@ -62,7 +62,7 @@ export const SITE_I18N = {
   },
   th: {
     home: "หน้าแรก", projects: "โปรเจกต์", donate: "♥ บริจาค",
-    poly: "โพลีคอร์ด", mod: "การเปลี่ยนคีย์", multi: "Multi Notes", rand: "สุ่ม", tabs: "แท็บกีตาร์", harmony: "TonyMony",
+    poly: "โพลีคอร์ด", mod: "การเปลี่ยนคีย์", multi: "Multi Notes", rand: "สุ่ม", tabs: "แท็บกีตาร์", harmony: "ตรวจฮาร์โมนี",
     footFree: "ใช้ฟรี ไม่มีโฆษณา ไม่มีการติดตาม", footSource: "ซอร์สโค้ด",
     donateTitle: "สนับสนุน TonyPoly",
     donateSub: "หากเครื่องมือเหล่านี้ช่วยให้คุณเล่นดนตรีและเรียนฮาร์โมนีได้ดีขึ้น คุณสามารถร่วมสนับสนุนเพื่อให้ใช้ฟรีและพัฒนาต่อไปได้ ขอบคุณค่ะ/ครับ! 🙏",
@@ -73,7 +73,7 @@ export const SITE_I18N = {
   },
   fr: {
     home: "Accueil", projects: "Projets", donate: "♥ Faire un don",
-    poly: "Polyaccord", mod: "Modulation", multi: "Multi Notes", rand: "Aléatoire", tabs: "Tablatures", harmony: "TonyMony",
+    poly: "Polyaccord", mod: "Modulation", multi: "Multi Notes", rand: "Aléatoire", tabs: "Tablatures", harmony: "Vérificateur d'harmonie",
     footFree: "Gratuit, sans publicité, sans pistage.", footSource: "Code source",
     donateTitle: "Soutenir TonyPoly",
     donateSub: "Si ces outils vous aident à jouer et à étudier l'harmonie, vous pouvez contribuer pour qu'ils restent gratuits et continuent de grandir. Merci ! 🙏",
@@ -84,7 +84,7 @@ export const SITE_I18N = {
   },
   es: {
     home: "Inicio", projects: "Proyectos", donate: "♥ Donar",
-    poly: "Poliacorde", mod: "Modulación", multi: "Multi Notes", rand: "Aleatorio", tabs: "Tablaturas", harmony: "TonyMony",
+    poly: "Poliacorde", mod: "Modulación", multi: "Multi Notes", rand: "Aleatorio", tabs: "Tablaturas", harmony: "Corrector de armonía",
     footFree: "Gratis, sin anuncios, sin rastreo.", footSource: "Código fuente",
     donateTitle: "Apoya TonyPoly",
     donateSub: "Si estas herramientas te ayudan a tocar y a estudiar armonía, puedes aportar para que sigan siendo gratuitas y sigan creciendo. ¡Gracias! 🙏",
@@ -95,7 +95,7 @@ export const SITE_I18N = {
   },
   ru: {
     home: "Главная", projects: "Проекты", donate: "♥ Поддержать",
-    poly: "Полиаккорд", mod: "Модуляция", multi: "Multi Notes", rand: "Рандомайзер", tabs: "Табулатуры", harmony: "TonyMony",
+    poly: "Полиаккорд", mod: "Модуляция", multi: "Multi Notes", rand: "Рандомайзер", tabs: "Табулатуры", harmony: "Проверка гармонии",
     footFree: "Бесплатно, без рекламы и слежки.", footSource: "Исходный код",
     donateTitle: "Поддержать TonyPoly",
     donateSub: "Если эти инструменты помогают вам играть и изучать гармонию, вы можете поддержать их, чтобы они оставались бесплатными и развивались. Спасибо! 🙏",

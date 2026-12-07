@@ -1,4 +1,4 @@
-// TonyMony's modules, imported directly, plus a helper that evaluates a test
+// Harmony Checker's modules, imported directly, plus a helper that evaluates a test
 // expression with every export in scope (so a test can say
 // `checkScore(scoreFromText({...}))` without importing each name).
 import * as theory from "../../src/scripts/harmony/theory.js";

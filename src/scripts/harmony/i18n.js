@@ -1,10 +1,10 @@
 /* ============================================================
-   i18n.js: TonyMony's strings for the shared language picker
+   i18n.js: the Harmony Checker's strings for the shared language picker
    (shared/i18n.js): headings and buttons (I18N), the Results area
    (I18N_RESULTS), and the checker's messages, which are matched
    against English patterns and rebuilt in the chosen language
-   (trMsg, trPos). Languages without TonyMony strings (ja, ko)
-   show TonyMony in English.
+   (trMsg, trPos). Languages without its strings (ja, ko)
+   show the Harmony Checker in English.
    ============================================================ */
 import { addTranslations, currentLanguage } from "../shared/i18n.js";
 
@@ -12,55 +12,55 @@ export const I18N = {
   vi: {
     tabCheck: "Kiểm tra bài", tabHarm: "Hòa âm giúp tôi",
     checkTitle: "Kiểm tra hòa âm 4 bè của tôi",
-    checkIntro: "Viết bè Soprano và Alto trên khuông khóa Sol, bè Tenor và Bass trên khuông khóa Fa, thêm số La Mã dưới mỗi hợp âm, và TonyMony sẽ đánh dấu mọi lỗi vi phạm quy tắc ngay khi bạn viết.",
+    checkIntro: "Viết bè Soprano và Alto trên khuông khóa Sol, bè Tenor và Bass trên khuông khóa Fa, thêm số La Mã dưới mỗi hợp âm, và công cụ sẽ đánh dấu mọi lỗi vi phạm quy tắc ngay khi bạn viết.",
     tempo: "Tốc độ", example: "Tải ví dụ", clear: "Xóa", results: "Kết quả",
     harmTitle: "Hòa âm giúp tôi",
-    harmIntro: "Viết một giai điệu hoặc bè trầm, chọn hợp âm, và TonyMony sẽ viết ba bè còn lại. Bạn nhận được nhiều đáp án đúng để so sánh. Để trống hợp âm của một nốt và TonyMony sẽ chọn giúp.",
+    harmIntro: "Viết một giai điệu hoặc bè trầm, chọn hợp âm, và công cụ sẽ viết ba bè còn lại. Bạn nhận được nhiều đáp án đúng để so sánh. Để trống hợp âm của một nốt và công cụ sẽ chọn giúp.",
     giving: "Tôi đưa", melody: "Giai điệu (Soprano)", bass: "Bè trầm", harmonize: "Hòa âm", answers: "Số đáp án",
   },
   zh: {
     tabCheck: "检查我的作业", tabHarm: "为我配和声",
     checkTitle: "检查我的四声部和声",
-    checkIntro: "在高音谱表写女高音和女低音，在低音谱表写男高音和男低音，在每个和弦下标上罗马数字，TonyMony 会实时标出每一处违反规则的地方。",
+    checkIntro: "在高音谱表写女高音和女低音，在低音谱表写男高音和男低音，在每个和弦下标上罗马数字，工具会实时标出每一处违反规则的地方。",
     tempo: "速度", example: "载入示例", clear: "清除", results: "结果",
     harmTitle: "为我配和声",
-    harmIntro: "写一条旋律或低音线，选择和弦，TonyMony 会写出其余三个声部。你会得到多个正确答案可供比较。某个音不填和弦，TonyMony 会替你选择。",
+    harmIntro: "写一条旋律或低音线，选择和弦，工具会写出其余三个声部。你会得到多个正确答案可供比较。某个音不填和弦，工具会替你选择。",
     giving: "我提供", melody: "旋律（女高音）", bass: "低音", harmonize: "配和声", answers: "答案数量",
   },
   th: {
     tabCheck: "ตรวจงานของฉัน", tabHarm: "ช่วยทำฮาร์โมนี",
     checkTitle: "ตรวจฮาร์โมนี 4 แนวของฉัน",
-    checkIntro: "เขียนโซปราโนและอัลโตบนบรรทัดห้าเส้นกุญแจซอล เทเนอร์และเบสบนกุญแจฟา ใส่เลขโรมันใต้แต่ละคอร์ด แล้ว TonyMony จะทำเครื่องหมายทุกจุดที่ผิดกฎให้ทันที",
+    checkIntro: "เขียนโซปราโนและอัลโตบนบรรทัดห้าเส้นกุญแจซอล เทเนอร์และเบสบนกุญแจฟา ใส่เลขโรมันใต้แต่ละคอร์ด แล้วเครื่องมือจะทำเครื่องหมายทุกจุดที่ผิดกฎให้ทันที",
     tempo: "ความเร็ว", example: "โหลดตัวอย่าง", clear: "ล้าง", results: "ผลลัพธ์",
     harmTitle: "ช่วยทำฮาร์โมนี",
-    harmIntro: "เขียนทำนองหรือแนวเบส เลือกคอร์ด แล้ว TonyMony จะเขียนอีกสามแนวให้ คุณจะได้หลายคำตอบที่ถูกต้องไว้เปรียบเทียบ หากเว้นคอร์ดของโน้ตตัวใดไว้ TonyMony จะเลือกให้",
+    harmIntro: "เขียนทำนองหรือแนวเบส เลือกคอร์ด แล้วเครื่องมือจะเขียนอีกสามแนวให้ คุณจะได้หลายคำตอบที่ถูกต้องไว้เปรียบเทียบ หากเว้นคอร์ดของโน้ตตัวใดไว้ เครื่องมือจะเลือกให้",
     giving: "ฉันให้", melody: "ทำนอง (โซปราโน)", bass: "เบส", harmonize: "ทำฮาร์โมนี", answers: "จำนวนคำตอบ",
   },
   fr: {
     tabCheck: "Vérifier mon travail", tabHarm: "Harmoniser pour moi",
     checkTitle: "Vérifier mon harmonie à 4 voix",
-    checkIntro: "Écrivez soprano et alto sur la portée de sol, ténor et basse sur la portée de fa, ajoutez un chiffrage romain sous chaque accord, et TonyMony signale en direct chaque règle enfreinte.",
+    checkIntro: "Écrivez soprano et alto sur la portée de sol, ténor et basse sur la portée de fa, ajoutez un chiffrage romain sous chaque accord, et l'outil signale en direct chaque règle enfreinte.",
     tempo: "Tempo", example: "Charger un exemple", clear: "Effacer", results: "Résultats",
     harmTitle: "Harmoniser pour moi",
-    harmIntro: "Écrivez une mélodie ou une basse, choisissez les accords, et TonyMony écrit les trois autres voix. Vous obtenez plusieurs réponses correctes à comparer. Laissez l'accord d'une note vide et TonyMony en choisit un.",
+    harmIntro: "Écrivez une mélodie ou une basse, choisissez les accords, et l'outil écrit les trois autres voix. Vous obtenez plusieurs réponses correctes à comparer. Laissez l'accord d'une note vide et l'outil en choisit un.",
     giving: "Je donne", melody: "Mélodie (soprano)", bass: "Basse", harmonize: "Harmoniser", answers: "Réponses",
   },
   es: {
     tabCheck: "Revisar mi trabajo", tabHarm: "Armonizar por mí",
     checkTitle: "Revisar mi armonía a 4 voces",
-    checkIntro: "Escribe soprano y contralto en el pentagrama de sol, tenor y bajo en el de fa, pon un número romano bajo cada acorde y TonyMony marca al instante cada regla que se rompe.",
+    checkIntro: "Escribe soprano y contralto en el pentagrama de sol, tenor y bajo en el de fa, pon un número romano bajo cada acorde y la herramienta marca al instante cada regla que se rompe.",
     tempo: "Tempo", example: "Cargar ejemplo", clear: "Borrar", results: "Resultados",
     harmTitle: "Armonizar por mí",
-    harmIntro: "Escribe una melodía o un bajo, elige los acordes y TonyMony escribe las otras tres voces. Obtienes varias respuestas correctas para comparar. Deja vacío el acorde de una nota y TonyMony elige uno.",
+    harmIntro: "Escribe una melodía o un bajo, elige los acordes y la herramienta escribe las otras tres voces. Obtienes varias respuestas correctas para comparar. Deja vacío el acorde de una nota y la herramienta elige uno.",
     giving: "Doy", melody: "Melodía (soprano)", bass: "Bajo", harmonize: "Armonizar", answers: "Respuestas",
   },
   ru: {
     tabCheck: "Проверить мою работу", tabHarm: "Гармонизировать за меня",
     checkTitle: "Проверить мою четырёхголосную гармонию",
-    checkIntro: "Пишите сопрано и альт на скрипичном стане, тенор и бас на басовом, подпишите римскую цифру под каждым аккордом, и TonyMony сразу отметит каждое нарушение правил.",
+    checkIntro: "Пишите сопрано и альт на скрипичном стане, тенор и бас на басовом, подпишите римскую цифру под каждым аккордом, и программа сразу отметит каждое нарушение правил.",
     tempo: "Темп", example: "Загрузить пример", clear: "Очистить", results: "Результаты",
     harmTitle: "Гармонизировать за меня",
-    harmIntro: "Напишите мелодию или бас, выберите аккорды, и TonyMony напишет остальные три голоса. Вы получите несколько правильных вариантов для сравнения. Оставьте аккорд у ноты пустым, и TonyMony выберет его сам.",
+    harmIntro: "Напишите мелодию или бас, выберите аккорды, и программа напишет остальные три голоса. Вы получите несколько правильных вариантов для сравнения. Оставьте аккорд у ноты пустым, и программа выберет его сама.",
     giving: "Я задаю", melody: "Мелодию (сопрано)", bass: "Бас", harmonize: "Гармонизировать", answers: "Вариантов",
   },
 };

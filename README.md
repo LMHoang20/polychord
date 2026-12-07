@@ -8,12 +8,12 @@ Free music tools that run in the browser, gathered on one site: **[tonypoly.verc
 | **Modulation** | `/projects/modulation` | Ear training for key changes. Generates a diatonic progression (8 chords for 2 keys, 16 for 3) that moves through 2–3 keys, optionally with a melody of chord tones, plays it, and grades your transcription. Enharmonic spellings and common quality spellings are accepted. |
 | **Multinotes** | `/projects/multinotes` | Plays up to 10 notes at once (C3–C6); you count how many of each note name you heard, whatever the octave. |
 | **Randomizer** | `/projects/randomizer` | Random practice prompts (notes, scales, frets, or any custom list). The setup lives in the URL, so you can bookmark or share it. |
-| **TonyMony** | `/projects/harmony` | A checker and helper for 4-part SATB harmony (details below). |
-| **Tab Player** | `/projects/tabs` | Open a MusicXML score (`.musicxml`, `.xml` or zipped `.mxl`) or paste a plain-text tab. It's turned into guitar tab and played on an animated guitar neck: finger dots, the hand shifting position, strings vibrating, right-hand p-i-m-a plucks. Tuning, capo, tempo, speed, looping, metronome, note-by-note stepping, and "copy as text tab". |
+| **Harmony Checker** | `/projects/harmony` | A checker and helper for 4-part SATB harmony (details below). |
+| **Tab Player** | `/projects/tabs` | Open a MusicXML score (`.musicxml`, `.xml` or zipped `.mxl`), or drop one on the page. It's turned into guitar tab and played on an animated guitar neck: finger dots, the hand shifting position, strings vibrating, right-hand p-i-m-a plucks. Tuning, capo, tempo, speed, looping, metronome, note-by-note stepping, and "Download MusicXML" (notation + TAB staff, opens in MuseScore or Guitar Pro). |
 
-The old addresses (`/polychord.html`, `/tabs`, …) redirect to the new ones. TonyMony used to be its own site at tonymony.vercel.app; it now lives at `/projects/harmony`.
+The old addresses (`/polychord.html`, `/tabs`, …) redirect to the new ones. The Harmony Checker used to be its own site, TonyMony, at tonymony.vercel.app; it now lives at `/projects/harmony`.
 
-### TonyMony
+### Harmony Checker
 
 | Section | What it does |
 | --- | --- |
@@ -39,7 +39,7 @@ npm run preview    # serve dist/
 npm test
 ```
 
-The tests need no install and no build: Node imports the real modules from `src/scripts/` (with a minimal fake DOM where a page's code needs one), so they test what ships. They cover the music-theory cores, polychord decode/encode, modulation generation and answer checking, the Randomizer's handling of shared URL configs, the Tab Player's MusicXML reader, fret search and text-tab parser, TonyMony's rules, harmonizer, engraving and translations, the shared language picker, and the site structure (every project has a page, old URLs redirect, no inline handlers).
+The tests need no install and no build: Node imports the real modules from `src/scripts/` (with a minimal fake DOM where a page's code needs one), so they test what ships. They cover the music-theory cores, polychord decode/encode, modulation generation and answer checking, the Randomizer's handling of shared URL configs, the Tab Player's MusicXML reader and writer and its fret search, Harmony Checker's rules, harmonizer, engraving and translations, the shared language picker, and the site structure (every project has a page, old URLs redirect, no inline handlers).
 
 ## How it's built
 
@@ -59,15 +59,15 @@ src/
     dom.js             $, val, pulse, esc, and bindActions (data-click / data-change / … instead of onclick)
     donate.js          Donate page
   scripts/jazz/        theory.js (pitch-class chords, no DOM), polychord.js, modulation.js, multinotes.js, randomizer.js
-  scripts/harmony/     TonyMony: theory, score, checker, harmonizer (no DOM); render (SVG engraving), editor, playback, i18n, app
-  scripts/tabs/        musicxml.js and tab.js (no DOM), guitar.js (tab SVG and animated guitar canvas), player.js
+  scripts/harmony/     Harmony Checker: theory, score, checker, harmonizer (no DOM); render (SVG engraving), editor, playback, i18n, app
+  scripts/tabs/        musicxml.js, tab.js and export.js (no DOM), guitar.js (tab SVG and animated guitar canvas), player.js
   styles/global.css    theme tokens (light and dark) and the shared components
   styles/jazz.css, tabs.css, harmony.css   one per project family
 public/                copied as is: favicons, manifest
   assets/instruments/<name>/<midi>.mp3   one recording every 3 semitones from C2 to C7
   assets/tabs/         Tab Player examples
-  fonts/Bravura.woff2  music font for TonyMony
-test/                  node:test suites (TonyMony's in test/harmony/)
+  fonts/Bravura.woff2  music font for the Harmony Checker
+test/                  node:test suites (the Harmony Checker's in test/harmony/)
 vercel.json            hosting: build, clean URLs, redirects from old URLs, security headers (CSP etc.)
 bot/                   issue bot that runs in Docker with Claude Code (not deployed)
 ```
@@ -76,7 +76,7 @@ Conventions:
 
 - **Modules.** Every script is an ES module with explicit imports. Logic modules don't touch the DOM, so tests import them directly. A project's page module exports `init()`, and its `.astro` page calls it from a bundled `<script>`.
 - **Events.** No inline `onclick=` handlers. Markup names an action (`data-click="decode"`, `data-change`, `data-input`, `data-keydown`) and the page maps names to functions with `bindActions()`, or wires elements with `addEventListener`.
-- **Styles.** Colours come only from the tokens in `global.css`, which have light and dark values, so every page follows the theme. TonyMony's rules are scoped under `.hm`.
+- **Styles.** Colours come only from the tokens in `global.css`, which have light and dark values, so every page follows the theme. The Harmony Checker's rules are scoped under `.hm`.
 - **Strings.** English is written in the page. Elements with `data-i18n="key"` are translated from the site's or the project's dictionary.
 - **A new project:** add an entry to `src/site.js` (it then appears in the nav menu and on the home page), create `src/pages/projects/<slug>.astro` using `Base` with `project="<slug>"`, and put its scripts in `src/scripts/<slug>/`.
 
@@ -84,7 +84,7 @@ Conventions:
 
 When a file has its own tab (a TAB staff, or `<string>`/`<fret>` marks) and you keep its tuning, those positions are used as they are. Otherwise every note is placed by a search over all the ways to play each chord (a Viterbi search): notes that still ring keep their strings, a chord never needs more than four fingers (the index finger may bar the lowest fret), and the cost favours staying in one hand position, few and short shifts, open strings and lower frets. String numbers and fingerings written in the score are followed where possible. Guitar music written in a plain treble clef is assumed to sound an octave lower (change it with **Octave**), and notes outside the guitar's range move by octaves, with a warning.
 
-Plain-text tabs get their rhythm from the spacing: inside each bar, notes are placed in time like they're spaced in the text (rounded to 16ths), using the time signature you choose. String names (`e B G D A E`, `D A D G B e`, 4-string bass, 7-string) set the tuning.
+**Download MusicXML** writes what's on screen (tuning, capo, the chosen frets and fingers, the tempo) as one guitar part with a notation staff and a TAB staff. It reads back here note for note. Plain-text tab isn't supported: it has no standard way to write rhythm or note lengths.
 
 ## Deployment
 

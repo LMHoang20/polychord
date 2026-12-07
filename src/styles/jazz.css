@@ -122,6 +122,9 @@
   transition: color .15s;
 }
 .rnd-del:hover { color: var(--err); }
+@media (pointer: coarse) {
+  .rnd-del { top: 2px; right: 4px; padding: 10px 12px; }
+}
 
 @media (max-width: 780px) {
   .workspace { grid-template-columns: minmax(0, 1fr); }

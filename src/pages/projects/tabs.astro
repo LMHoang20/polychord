@@ -5,35 +5,19 @@ import { FINGER_COLORS } from "../../scripts/tabs/guitar.js";
 import "../../styles/tabs.css";
 ---
 <Base title="Tab Player" project="tabs" wide bodyClass="tp-page"
-  description="Open a MusicXML score or paste a text tab, turn it into guitar tab, and watch an animated guitar play it.">
+  description="Open a MusicXML score, turn it into guitar tab, and watch an animated guitar play it.">
 
-  <PageHeader icon="🎸" title="Tab Player" titleKey="tabs"
-    subtitle="Open a MusicXML score or paste a text tab. It's turned into guitar tab and played on an animated guitar." />
+  <PageHeader icon="tabs" title="Tab Player" titleKey="tabs"
+    subtitle="Open a MusicXML score. It's turned into guitar tab and played on an animated guitar." />
 
-  <section class="panel">
-    <h2>Music</h2>
-    <div class="tp-load">
-      <label class="tp-drop" id="dropZone" for="srcFile">
-        <span class="tp-drop-icon">📄</span>
-        <span class="tp-drop-main">Drop a MusicXML file here, or click to choose one</span>
-        <span class="tp-drop-sub">.musicxml, .xml or .mxl, exported from MuseScore, Guitar Pro, TuxGuitar, Sibelius, Finale, Dorico or a scanning app</span>
-        <input type="file" id="srcFile" accept=".musicxml,.xml,.mxl,.txt,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml">
-      </label>
-      <div class="tp-paste">
-        <textarea id="srcText" rows="7" spellcheck="false" placeholder="…or paste a text tab (or MusicXML) here:
-
-e|-----0-----|-----------|
-B|---1---1---|---0---0---|
-G|-2-------2-|-0-------0-|"></textarea>
-        <div class="tp-row">
-          <button class="btn btn-primary btn-small" id="loadTextBtn">Load pasted</button>
-          <span class="tp-examples">Examples:
-            <button class="chip" data-example="etude">Étude (MusicXML)</button>
-            <button class="chip" data-example="ode">Ode to Joy (text tab)</button>
-          </span>
-        </div>
-      </div>
-    </div>
+  <section class="panel tp-open">
+    <button class="btn btn-primary" id="openBtn">Open MusicXML…</button>
+    <input type="file" id="srcFile" hidden accept=".musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml">
+    <span class="tp-examples">Examples:
+      <button class="chip" data-example="etude">Étude in E minor</button>
+      <button class="chip" data-example="ode">Ode to Joy</button>
+    </span>
+    <p class="hint tp-open-hint">.musicxml, .xml or .mxl, exported from MuseScore, Guitar Pro, TuxGuitar, Sibelius, Finale or Dorico.<span class="tp-drop-tip"> You can also drop a file anywhere on the page.</span></p>
     <p id="loadStatus" class="tp-status" role="status"></p>
   </section>
 
@@ -43,7 +27,7 @@ G|-2-------2-|-0-------0-|"></textarea>
         <h2 id="songTitle">Nothing loaded yet</h2>
         <p class="hint tp-meta" id="songMeta">Load a file or an example above.</p>
       </div>
-      <button class="btn btn-ghost btn-small" id="copyBtn">Copy as text tab</button>
+      <button class="btn btn-ghost btn-small" id="downloadBtn">Download MusicXML</button>
     </div>
 
     <div class="options-row tp-options">
@@ -63,23 +47,13 @@ G|-2-------2-|-0-------0-|"></textarea>
         <label for="optTempo">Tempo (♩ per minute)</label>
         <input type="number" id="optTempo" min="20" max="300" value="90">
       </div>
-      <div id="xmlOpts">
+      <div>
         <label for="optOctave">Octave</label>
         <select id="optOctave">
           <option value="auto">Auto</option>
           <option value="0">As written</option>
           <option value="-12">An octave lower</option>
           <option value="12">An octave higher</option>
-        </select>
-      </div>
-      <div id="textOpts" hidden>
-        <label for="optTime">Time signature</label>
-        <select id="optTime">
-          <option>4/4</option>
-          <option>3/4</option>
-          <option>2/4</option>
-          <option>6/8</option>
-          <option>12/8</option>
         </select>
       </div>
     </div>

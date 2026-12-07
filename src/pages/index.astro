@@ -1,13 +1,14 @@
 ---
 import Base from "../layouts/Base.astro";
 import ProjectGrid from "../components/ProjectGrid.astro";
+import Icon from "../components/Icon.astro";
 import { SITE, PROJECTS } from "../site.js";
 import { INSTRUMENTS } from "../scripts/shared/audio.js";
 import { LANGUAGES } from "../scripts/shared/i18n.js";
 ---
 <Base active="home" description={SITE.description}>
   <section class="hero">
-    <div class="logo" aria-hidden="true">🎹</div>
+    <div class="logo"><Icon name="piano" size={40} /></div>
     <h1>{SITE.name}</h1>
     <p class="hero-sub">Music tools I build for practising and studying harmony: decode polychords, train your ear for key changes, check four-part voice leading, and watch a guitar play your tab. Everything runs in your browser, free.</p>
     <div class="hero-cta">
@@ -30,7 +31,7 @@ import { LANGUAGES } from "../scripts/shared/i18n.js";
   <section class="about">
     <div class="panel">
       <h3>Runs in your browser</h3>
-      <p>No sign-up and no server: scores you open in the Tab Player and the harmony you write in TonyMony stay on your device.</p>
+      <p>No sign-up and no server: scores you open in the Tab Player and the harmony you write in the Harmony Checker stay on your device.</p>
     </div>
     <div class="panel">
       <h3>Real instruments</h3>

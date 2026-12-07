@@ -169,7 +169,7 @@ export function transitionCost(p, q, given) {
 }
 
 // How natural a progression is, by scale degree (row = from, column = to),
-// used when TonyMony picks the chords: tonic → predominant → dominant → tonic.
+// used when the harmonizer picks the chords: tonic → predominant → dominant → tonic.
 export const PROGRESSION = [
   //  I    ii   iii  IV   V    vi   vii
   [2,   0.5, 1.5, 0,   0,   0.5, 1],    // I

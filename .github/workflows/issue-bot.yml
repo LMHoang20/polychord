@@ -131,7 +131,7 @@ jobs:
               }
             }
           prompt: |-
-            You are making a change to TonyPoly, a music website with several projects (Polychord, Modulation, Multinotes, Randomizer, TonyMony, Tab Player), for a non-technical user who asked for it in a GitHub issue.
+            You are making a change to TonyPoly, a music website with several projects (Polychord, Modulation, Multinotes, Randomizer, Harmony Checker, Tab Player), for a non-technical user who asked for it in a GitHub issue.
 
             Rules:
             - Read README.md first and follow it: Astro pages in src/pages/, plain JavaScript ES modules in src/scripts/ with explicit imports, no inline onclick handlers, colours only from the theme tokens in src/styles/global.css, no new dependencies.

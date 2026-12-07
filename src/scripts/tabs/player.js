@@ -1,20 +1,21 @@
 /* ============================================================
-   player.js — the Tab Player page: load MusicXML or text tab,
-   turn it into tab, and play it on the animated guitar.
+   player.js — the Tab Player page: load MusicXML, turn it into
+   tab, play it on the animated guitar, and save it as MusicXML.
    The page calls init().
    ============================================================ */
 import { readMusicXml, defaultPartIndex, musicXmlText } from "./musicxml.js";
-import { TUNINGS, pitchName, sameTuning, tuningKey, makeTimeline, tabulate, parseTextTab, toTextTab } from "./tab.js";
+import { TUNINGS, pitchName, sameTuning, tuningKey, makeTimeline, tabulate } from "./tab.js";
+import { toMusicXml, fileName } from "./export.js";
 import { TabView, GuitarView } from "./guitar.js";
 import { audioCtx, activeVoices, getCtx, stopAllAudio, makeOutput, playVoice, setInstrument } from "../shared/audio.js";
 import { $, pulse } from "../shared/dom.js";
 
 export const EXAMPLES={
-  etude:{file:"/assets/tabs/etude-e-minor.musicxml",kind:"xml"},
-  ode:{file:"/assets/tabs/ode-to-joy.txt",kind:"text"},
+  etude:"/assets/tabs/etude-e-minor.musicxml",
+  ode:"/assets/tabs/ode-to-joy.musicxml",
 };
 
-export let score=null;        // readMusicXml() result, when the source is MusicXML
+export let score=null;        // readMusicXml() result
 export let sourceSong=null;   // the song before tabbing
 export let tab=null;          // tabulate() result, with seconds filled in
 export let totalSec=0;
@@ -46,18 +47,7 @@ export function loadXmlText(text){
   });
   sel.value=defaultPartIndex(score.parts);
   $("partField").hidden=score.parts.length<2;
-  $("textOpts").hidden=true;
-  $("xmlOpts").hidden=false;
   useSong(score.parts[+sel.value].song,true);
-}
-
-export function loadTabText(text){
-  score=null;
-  $("partField").hidden=true;
-  $("textOpts").hidden=false;
-  $("xmlOpts").hidden=true;
-  const [beats,beatType]=$("optTime").value.split("/").map(Number);
-  useSong(parseTextTab(text,{beats,beatType,tempo:+$("optTempo").value||90}),true);
 }
 
 // Start over with a new song: pick up its tuning, capo and tempo.
@@ -68,7 +58,7 @@ export function useSong(song,fresh){
     player.pos=0;
     setTuningSelect(song.tuning);
     $("optCapo").value=String(song.capo||0);
-    if(score) $("optTempo").value=Math.round(song.tempos[0].qpm);
+    $("optTempo").value=Math.round(song.tempos[0].qpm);
   }
   retab();
 }
@@ -167,10 +157,9 @@ export async function loadFile(file){
     if(/\.(gp|gp3|gp4|gp5|gpx|gp7|ptb)$/i.test(file.name)){
       throw new Error("Guitar Pro files can't be opened directly. In Guitar Pro, TuxGuitar or MuseScore, use File → Export → MusicXML.");
     }
-    const bytes=new Uint8Array(await file.arrayBuffer());
-    const text=/\.txt$/i.test(file.name)?new TextDecoder().decode(bytes):await musicXmlText(bytes);
-    if(/^\s*</.test(text)){ $("srcText").value=""; loadXmlText(text); }
-    else{ $("srcText").value=text; loadTabText(text); }
+    const text=await musicXmlText(new Uint8Array(await file.arrayBuffer()));
+    if(!/^\s*</.test(text)) throw new Error(`${file.name} isn't MusicXML. Export a .musicxml or .mxl file from your notation app.`);
+    loadXmlText(text);
     setStatus(`Loaded ${file.name}.`);
   }catch(err){
     console.error(err);
@@ -178,26 +167,11 @@ export async function loadFile(file){
   }
 }
 
-export function loadPasted(){
-  const text=$("srcText").value;
-  if(!text.trim()){ setStatus("Paste MusicXML or text tab into the box first.",true); return; }
-  try{
-    if(/^\s*</.test(text)) loadXmlText(text); else loadTabText(text);
-    setStatus("Loaded.");
-  }catch(err){
-    console.error(err);
-    setStatus(err.message||String(err),true);
-  }
-}
-
 export async function loadExample(key){
-  const ex=EXAMPLES[key];
   try{
-    const r=await fetch(ex.file);
+    const r=await fetch(EXAMPLES[key]);
     if(!r.ok) throw new Error(`${r.status} ${r.statusText}`);
-    const text=await r.text();
-    if(ex.kind==="xml"){ $("srcText").value=""; loadXmlText(text); }
-    else{ $("srcText").value=text; $("optTempo").value=96; loadTabText(text); }
+    loadXmlText(await r.text());
     setStatus("");
   }catch(err){
     setStatus(`Couldn't load the example (${err.message}). Serve the site over http, e.g. npm run dev.`,true);
@@ -398,23 +372,16 @@ export function formatTime(s){
   return `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
 }
 
-export async function copyTab(e){
+// Save what's on screen (the tuning, capo, frets and tempo chosen here) as MusicXML.
+export function downloadTab(e){
   if(!tab) return;
-  const text=toTextTab(tab);
-  try{
-    await navigator.clipboard.writeText(text);
-    setCopyLabel("✓ Copied");
-  }catch(err){
-    $("srcText").value=text;
-    $("srcText").select();
-    setCopyLabel("Text tab is in the box");
-  }
+  const xml=toMusicXml(tab,{tempo:+$("optTempo").value||0});
+  const url=URL.createObjectURL(new Blob([xml],{type:"application/vnd.recordare.musicxml+xml"}));
+  const a=document.createElement("a");
+  a.href=url; a.download=fileName(tab.title);
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
   pulse(e);
-}
-export function setCopyLabel(t){
-  const b=$("copyBtn");
-  b.textContent=t;
-  setTimeout(()=>{ b.textContent="Copy as text tab"; },1600);
 }
 
 /* ---------- Wiring ---------- */
@@ -442,23 +409,34 @@ export function init(){
     seek(tab.timeline.beatToSec(beat));
   });
   guitarView=new GuitarView($("guitar"));
+  // The transport bar is fixed and wraps to two rows on narrow screens (iPad portrait):
+  // keep the footer clear of it, whatever its height.
+  const bar=document.querySelector(".tp-transport");
+  if(bar&&typeof ResizeObserver!=="undefined"){
+    new ResizeObserver(()=>document.documentElement.style.setProperty("--tp-bar",bar.offsetHeight+"px")).observe(bar);
+  }
   document.addEventListener("themechange",()=>{ guitarView.resize(); settleUntil=performance.now()+200; });
 
+  $("openBtn").addEventListener("click",()=>$("srcFile").click());
   $("srcFile").addEventListener("change",e=>{ const f=e.target.files[0]; if(f) loadFile(f); e.target.value=""; });
-  const drop=$("dropZone");
-  ["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.add("over"); }));
-  ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.remove("over"); }));
-  drop.addEventListener("drop",e=>{ const f=e.dataTransfer.files[0]; if(f) loadFile(f); });
-  $("loadTextBtn").addEventListener("click",loadPasted);
+  // Drop a file anywhere on the page.
+  const hasFiles=e=>e.dataTransfer&&[...e.dataTransfer.types].includes("Files");
+  let depth=0;
+  const dragging=on=>document.body.classList.toggle("tp-dragging",on);
+  document.addEventListener("dragenter",e=>{ if(hasFiles(e)){ depth++; dragging(true); } });
+  document.addEventListener("dragleave",e=>{ if(hasFiles(e)&&--depth<=0){ depth=0; dragging(false); } });
+  document.addEventListener("dragover",e=>{ if(hasFiles(e)) e.preventDefault(); });
+  document.addEventListener("drop",e=>{
+    if(!hasFiles(e)) return;
+    e.preventDefault(); depth=0; dragging(false);
+    const f=e.dataTransfer.files[0];
+    if(f) loadFile(f);
+  });
   document.querySelectorAll("[data-example]").forEach(b=>b.addEventListener("click",()=>loadExample(b.dataset.example)));
 
   $("optPart").addEventListener("change",e=>{ if(score) useSong(score.parts[+e.target.value].song,true); });
   ["optTuning","optCapo","optOctave","optFileFrets"].forEach(id=>$(id).addEventListener("change",retab));
-  $("optTempo").addEventListener("change",()=>{
-    if(score) retab();
-    else if(sourceSong){ sourceSong.tempos=[{beat:0,qpm:+$("optTempo").value||90}]; retab(); }
-  });
-  $("optTime").addEventListener("change",()=>{ if(!score&&$("srcText").value.trim()) loadTabText($("srcText").value); });
+  $("optTempo").addEventListener("change",retab);
 
   $("playBtn").addEventListener("click",togglePlay);
   $("stopBtn").addEventListener("click",stopToStart);
@@ -471,7 +449,7 @@ export function init(){
   }));
   $("optMetro").addEventListener("change",()=>{ if(player.playing){ pause(); play(); } });
   $("seekBar").addEventListener("input",e=>seek(+e.target.value/1000*totalSec));
-  $("copyBtn").addEventListener("click",copyTab);
+  $("downloadBtn").addEventListener("click",downloadTab);
 
   document.addEventListener("keydown",e=>{
     if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey) return;

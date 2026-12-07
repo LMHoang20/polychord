@@ -250,6 +250,7 @@ export function readPart(part){
           string:tech&&xmlFirst(tech,"string")?xmlNum(tech,"string",0)||null:null,
           fret:tech&&xmlFirst(tech,"fret")?xmlNum(tech,"fret",0):null,
           finger:/^[0-4]$/.test(fingerText)?+fingerText:null,
+          pluck:tech?readPluck(xmlText(tech,"pluck","")):null,
           tieStart:ties.includes("start")||ties.includes("continue"),
           tieStop:ties.includes("stop")||ties.includes("continue"),
         });
@@ -315,6 +316,12 @@ export function readPart(part){
   return Object.assign(song,{tuning,capo:tuningStaff?tuningStaff.capo:0,octaveHint,hasTab:tabStaff!=null,warnings});
 }
 
+// Right-hand finger: p i m a (thumb, index, middle, ring), as written in <pluck>.
+export function readPluck(text){
+  const t=String(text||"").trim().toLowerCase();
+  return /^[pima]$/.test(t)?t:null;
+}
+
 export function readTempo(el){
   const snd=el.name==="sound"?el:xmlFirst(el,"sound");
   if(snd&&parseFloat(snd.attrs.tempo)>0) return parseFloat(snd.attrs.tempo);
@@ -367,7 +374,7 @@ export function unrollRepeats(measures,keep){
         if(!n.tieStart) pending.delete(n.midi);
         continue;
       }
-      const note={start,dur:n.dur,midi:n.midi,string:n.string,fret:n.fret,finger:n.finger,voice:n.voice};
+      const note={start,dur:n.dur,midi:n.midi,string:n.string,fret:n.fret,finger:n.finger,pluck:n.pluck,voice:n.voice};
       notes.push(note);
       if(n.tieStart) pending.set(n.midi,note); else pending.delete(n.midi);
     }

@@ -5,7 +5,7 @@
 //   description  meta description (defaults to the site's)
 //   project      slug from site.js, for project pages (menu highlight, crumb)
 //   active       "home" | "projects" | "donate", for the other pages
-//   wide         a wider main column (Tab Player, TonyMony)
+//   wide         a wider main column (Tab Player, Harmony Checker)
 //   bodyClass    extra class on <body>
 //   noindex      keep the page out of search results (404)
 // Slots: default (inside <main>), "head" (extra <head> tags), "after" (after <main>).
@@ -37,8 +37,8 @@ const canonical = new URL(Astro.url.pathname.replace(/\.html$/, "").replace(/\/i
 <link rel="manifest" href="/site.webmanifest">
 <title>{fullTitle}</title>
 <script is:inline>
-  // Theme before first paint, so it doesn't flash: the saved choice (TonyMony's
-  // old key too), else the system setting.
+  // Theme before first paint, so it doesn't flash: the saved choice (the old TonyMony
+  // site's key too), else the system setting.
   try {
     var t = localStorage.getItem("theme") || localStorage.getItem("tm-theme");
     document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");

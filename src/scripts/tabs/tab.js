@@ -1,7 +1,7 @@
 /* ============================================================
    tab.js — turns a song (see musicxml.js) into guitar tab: which
    string and fret each note is played on, with left-hand fingers
-   and right-hand plucks. Also reads and writes plain-text tab.
+   and right-hand plucks.
    No DOM, so it runs in tests too.
    ============================================================ */
 
@@ -19,7 +19,6 @@ export const TUNINGS={
 export const TAB_MAX_FRET=19;
 export const TAB_MAX_SPAN=4;     // frets between index and pinky, with a stretch
 export const PITCH_NAMES=["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"];
-export const PITCH_CLASS={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 
 export function pitchName(midi,withOctave=true){
   return PITCH_NAMES[((midi%12)+12)%12]+(withOctave?Math.floor(midi/12)-1:"");
@@ -72,13 +71,14 @@ export function tabulate(song,opts={}){
   const fileFrets=opts.useFileFrets!==false&&(sameTuning(tuning,song.tuning||TUNINGS.standard.notes)||!song.tuning&&!opts.tuning);
 
   const notes=[];
-  let free=[];
+  let free=[], clash=0;
   for(const src of song.notes){
     const n={start:src.start,dur:src.dur,midi:src.midi,voice:src.voice||"1",
-      hintString:null,hintFinger:src.finger!=null?src.finger:null,fixed:null};
+      hintString:null,hintFinger:src.finger!=null?src.finger:null,hintPluck:src.pluck||null,fixed:null};
     const hasTab=src.string>=1&&src.string<=strings&&src.fret!=null&&src.fret>=0;
     // A file's string/fret is kept unless it contradicts the written pitch.
     const agrees=hasTab&&(src.midi==null||open[src.string-1]+src.fret===src.midi);
+    if(hasTab&&!agrees&&fileFrets) clash++;
     if(src.midi==null||(agrees&&fileFrets)){
       if(!hasTab) continue;
       n.fixed={s:src.string,f:src.fret};
@@ -89,6 +89,8 @@ export function tabulate(song,opts={}){
     }
     notes.push(n);
   }
+
+  if(clash) warnings.push(`${clash} note${clash>1?"s'":"'s"} string and fret didn't match ${clash>1?"their":"its"} pitch, so the pitch was kept and a new place chosen. If you edited the file, change the pitch too (or edit it in MuseScore, which keeps them together).`);
 
   // Octave: guitar music is written an octave above how it sounds.
   let shift=0;
@@ -118,7 +120,7 @@ export function tabulate(song,opts={}){
   const outGroups=groups.map(g=>({start:g.start,notes:g.own.filter(i=>remap.has(i)).map(i=>remap.get(i))}))
     .filter(g=>g.notes.length);
   outGroups.forEach((g,gi)=>g.notes.forEach(i=>{ kept[i].group=gi; }));
-  for(const n of kept){ delete n.hintString; delete n.hintFinger; delete n.fixed; }
+  for(const n of kept){ delete n.hintString; delete n.hintFinger; delete n.hintPluck; delete n.fixed; }
   return {...song,tuning,capo,shift,notes:kept,groups:outGroups,warnings};
 }
 
@@ -382,215 +384,11 @@ export function assignPlucks(groups,notes,strings){
     const treble=own.filter(i=>notes[i].string<bass);
     for(const i of own){
       const n=notes[i];
+      // A pluck written in the score wins; a lone treble note then alternates from it.
+      if(n.hintPluck){ n.pluck=n.hintPluck; if(treble.length===1&&n.string<bass) alt=n.hintPluck==="i"?1:0; continue; }
       if(n.string>=bass) n.pluck="p";
       else if(treble.length===1){ n.pluck=alt%2?"m":"i"; alt++; }
       else n.pluck=["a","m","i"][Math.min(2,n.string-1)];
     }
   }
-}
-
-/* ---------- Plain-text tab in ---------- */
-// Parses tab like
-//   e|-----0---|
-//   B|---1-----|
-//   ...
-// Dashes set the rhythm: notes are spaced in time like they're spaced
-// in the text, within each bar (opts.beats / opts.beatType per bar).
-export function parseTextTab(text,opts={}){
-  const beats=opts.beats||4, beatType=opts.beatType||4;
-  const barLen=beats*4/beatType;
-  const warnings=[];
-  const lines=String(text).replace(/\t/g,"    ").split(/\r?\n/);
-
-  // Group consecutive tab lines into systems.
-  const systems=[];
-  let cur=[], title=null;
-  for(const line of lines){
-    const parsed=tabLine(line);
-    if(parsed) cur.push(parsed);
-    else{
-      if(cur.length){ systems.push(cur); cur=[]; }
-      // The first line of words before any tab names the piece.
-      if(!systems.length&&title===null&&line.trim()&&line.trim().length<=80) title=line.trim();
-    }
-  }
-  if(cur.length) systems.push(cur);
-  if(!systems.length) throw new Error("No tab found. Each string should be a line like  e|---0---3---|");
-
-  const count=mode(systems.map(s=>s.length));
-  const used=systems.filter(s=>s.length===count);
-  if(used.length<systems.length) warnings.push(`${systems.length-used.length} block${systems.length-used.length>1?"s":""} with a different number of strings ${systems.length-used.length>1?"were":"was"} skipped.`);
-  const tuning=inferTuning(used[0].map(l=>l.name));
-
-  const notes=[], measures=[];
-  let t=0;
-  for(const sys of used){
-    const width=Math.max(...sys.map(l=>l.body.length));
-    const body=sys.map(l=>l.body.padEnd(width,"-"));
-    // Bar lines: columns where most strings have '|'.
-    const bars=[];
-    for(let c=0;c<width;c++){
-      if(body.filter(b=>b[c]==="|").length*2>=body.length) bars.push(c);
-    }
-    // Notes: runs of digits, with what follows a bend (b) or release (r) skipped.
-    const events=[];   // {col, string, fret}
-    body.forEach((b,si)=>{
-      for(let c=0;c<b.length;c++){
-        if(!/\d/.test(b[c])) continue;
-        let e=c;
-        while(e+1<b.length&&/\d/.test(b[e+1])&&e-c<1) e++;
-        const fret=parseInt(b.slice(c,e+1),10);
-        if(!(c>0&&/[br]/i.test(b[c-1]))) events.push({col:c,string:si+1,fret});
-        c=e;
-      }
-    });
-    if(!events.length) continue;
-    const segs=[];
-    const edges=bars.length?bars:[];
-    if(!edges.length||edges[0]>Math.min(...events.map(e=>e.col))) edges.unshift(-1);
-    if(edges[edges.length-1]<Math.max(...events.map(e=>e.col))) edges.push(width);
-    for(let k=0;k+1<edges.length;k++){
-      const a=edges[k]+1, b=edges[k+1];
-      if(b-a<1) continue;
-      segs.push({a,b,events:events.filter(e=>e.col>=a&&e.col<b)});
-    }
-    const noBars=bars.length===0;
-    for(const seg of segs){
-      if(noBars){
-        placeUnbarred(seg,t,notes,barLen,measures,beats,beatType);
-        t=measures.length?measures[measures.length-1].start+measures[measures.length-1].length:t;
-        continue;
-      }
-      const cols=[...new Set(seg.events.map(e=>e.col))].sort((x,y)=>x-y);
-      let a=seg.a, w=seg.b-seg.a;
-      const lead=cols.length?cols[0]-a:0;
-      if(lead>=1&&lead<=2){ a+=lead; w-=lead; }
-      const q=0.25;
-      for(const e of seg.events){
-        const at=Math.min(barLen-q,Math.round((e.col-a)/w*barLen/q)*q);
-        notes.push({start:t+Math.max(0,at),dur:0,string:e.string,fret:e.fret,midi:null});
-      }
-      measures.push({start:t,length:barLen,beats,beatType,number:String(measures.length+1)});
-      t+=barLen;
-    }
-  }
-  if(!notes.length) throw new Error("The tab has no fret numbers in it.");
-  ringOn(notes,t);
-  notes.sort((a,b)=>a.start-b.start||a.string-b.string);
-  return {title:opts.title||title||"Text tab",composer:"",partName:"Guitar",measures,notes,
-    tempos:[{beat:0,qpm:opts.tempo||90}],tuning,capo:0,octaveHint:false,hasTab:true,warnings};
-}
-
-// No bar lines: the most common gap between notes is an eighth note.
-export function placeUnbarred(seg,t0,notes,barLen,measures,beats,beatType){
-  const cols=[...new Set(seg.events.map(e=>e.col))].sort((x,y)=>x-y);
-  const gaps=cols.slice(1).map((c,i)=>c-cols[i]);
-  const unit=mode(gaps)||2;
-  const first=cols[0];
-  let end=t0;
-  for(const e of seg.events){
-    const at=t0+Math.round((e.col-first)/unit)*0.5;
-    notes.push({start:at,dur:0,string:e.string,fret:e.fret,midi:null});
-    end=Math.max(end,at+0.5);
-  }
-  for(let s=t0;s<end-1e-6;s+=barLen) measures.push({start:s,length:barLen,beats,beatType,number:String(measures.length+1)});
-}
-
-// A plucked note rings until the next note on its string (at most 4 beats).
-export function ringOn(notes,end){
-  const byString={};
-  for(const n of notes) (byString[n.string]=byString[n.string]||[]).push(n);
-  for(const list of Object.values(byString)){
-    list.sort((a,b)=>a.start-b.start);
-    list.forEach((n,i)=>{
-      const next=i+1<list.length?list[i+1].start:end;
-      n.dur=Math.max(0.25,Math.min(4,next-n.start));
-    });
-  }
-}
-
-export function mode(list){
-  const counts=new Map();
-  let best=null, bestN=0;
-  for(const x of list){
-    const k=(counts.get(x)||0)+1;
-    counts.set(x,k);
-    if(k>bestN||(k===bestN&&x<best)){ best=x; bestN=k; }
-  }
-  return best;
-}
-
-// A tab line: optional string name, then mostly dashes, digits and bars.
-export function tabLine(line){
-  const m=/^\s*([A-Ga-g][#b♯♭]?)?\s*(\|\|?|:|\[)?(.*)$/.exec(line);
-  if(!m) return null;
-  let body=(m[2]==="||"?"|":m[2]==="["?"":(m[2]||""))+m[3];
-  body=body.replace(/\s+$/,"");
-  const dashes=(body.match(/-/g)||[]).length;
-  const tabby=(body.match(/[-0-9|]/g)||[]).length;
-  if(dashes<4||tabby<body.length*0.6) return null;
-  if(!m[1]&&!/[|\d]/.test(body)) return null;   // a plain ----- rule
-  return {name:m[1]||null,body:body.replace(/[:]/g,"|").replace(/\s/g,"-")};
-}
-
-// Tuning from string names like e B G D A E (top line = string 1).
-export function inferTuning(names){
-  if(names.some(n=>!n)) return defaultTuning(names.length);
-  const pcs=names.map(n=>{
-    let pc=PITCH_CLASS[n[0].toUpperCase()];
-    if(n[1]==="#"||n[1]==="♯") pc++;
-    if(n[1]==="b"||n[1]==="♭") pc--;
-    return (pc+12)%12;
-  });
-  const preset=Object.values(TUNINGS).find(t=>t.notes.length===pcs.length&&t.notes.every((m,i)=>m%12===pcs[i]));
-  if(preset) return preset.notes.slice();
-  // Build up from the lowest string, each string a little above the last.
-  const bass=pcs.length<=4;
-  const out=[];
-  let low=pcs[pcs.length-1];
-  let m=(bass?24:36)+low;
-  if(m<(bass?26:35)) m+=12;
-  out.unshift(m);
-  for(let i=pcs.length-2;i>=0;i--){
-    m=out[0]+1;
-    while(m%12!==pcs[i]) m++;
-    out.unshift(m);
-  }
-  return out;
-}
-
-export function defaultTuning(count){
-  if(count===4) return TUNINGS.bass.notes.slice();
-  if(count===7) return TUNINGS.sevenString.notes.slice();
-  return TUNINGS.standard.notes.slice();
-}
-
-/* ---------- Plain-text tab out ---------- */
-// One column per 16th note, bars of the song's measures, ~76 chars a line.
-export function toTextTab(tab,width=76){
-  const names=tab.tuning.map(m=>pitchName(m,false).replace("♯","#").replace("♭","b"));
-  names[0]=names[0].toLowerCase();
-  const pad=Math.max(...names.map(n=>n.length));
-  const bars=tab.measures.map(m=>{
-    const slots=Math.max(1,Math.round(m.length/0.25));
-    const cells=tab.tuning.map(()=>new Array(slots).fill("--"));
-    for(const n of tab.notes){
-      if(n.start<m.start-1e-6||n.start>=m.start+m.length-1e-6) continue;
-      const k=Math.min(slots-1,Math.round((n.start-m.start)/0.25));
-      cells[n.string-1][k]=String(n.fret).padEnd(2,"-");
-    }
-    return cells.map(row=>row.join(""));
-  });
-  const out=[];
-  let line=null;
-  const flush=()=>{ if(line){ out.push(line.join("\n"),""); line=null; } };
-  for(const bar of bars){
-    if(line&&line[0].length+bar[0].length+1>width) flush();
-    if(!line) line=names.map(n=>n.padEnd(pad)+"|");
-    line=line.map((l,i)=>l+bar[i]+"|");
-  }
-  flush();
-  const head=[`${tab.title||"Untitled"}${tab.composer?" — "+tab.composer:""}`,
-    `Tuning: ${names.slice().reverse().join(" ")}${tab.capo?` · Capo ${tab.capo}`:""}`,""];
-  return head.concat(out).join("\n").replace(/\n+$/,"\n");
 }

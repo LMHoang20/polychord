@@ -192,10 +192,10 @@ ${failingTests}
 ` : "";
   return `You are making a change for a non-technical user who asked for it in a GitHub issue. This folder holds TonyPoly, one music website with several projects, each a page under /projects/:
 - Polychord, Modulation, Multinotes and Randomizer (jazz harmony and ear training): src/pages/projects/<name>.astro, scripts in src/scripts/jazz/.
-- TonyMony, a 4-part SATB harmony checker and harmonizer (/projects/harmony): src/scripts/harmony/.
-- Tab Player, MusicXML or text tab played on an animated guitar (/projects/tabs): src/scripts/tabs/.
+- Harmony Checker (formerly TonyMony), a 4-part SATB harmony checker and harmonizer (/projects/harmony): src/scripts/harmony/.
+- Tab Player, MusicXML played on an animated guitar (/projects/tabs): src/scripts/tabs/.
 - The home page, nav, footer, Donate page, theme and language picker are shared: src/pages/, src/layouts/, src/components/, src/site.js, src/scripts/shared/, src/styles/global.css.
-Tests are in test/ (TonyMony's in test/harmony/).
+Tests are in test/ (the Harmony Checker's in test/harmony/).
 
 Rules:
 - The request can hold the issue, the earlier conversation, what this branch already changes, and a latest message. When there is a latest message, act on it only. The rest is context: don't answer earlier questions again, and don't ask for details the user already gave.

@@ -10,13 +10,13 @@ const mony = await import("../../src/scripts/harmony/i18n.js");
 mony.registerTranslations();
 const use = lang => shared.applyLanguage(lang);
 
-test("i18n: every TonyMony language has the same keys as Vietnamese", () => {
+test("i18n: every Harmony Checker language has the same keys as Vietnamese", () => {
   const keys = Object.keys(mony.I18N.vi).sort();
   for (const lang of Object.keys(mony.I18N)) assert.deepEqual(Object.keys(mony.I18N[lang]).sort(), keys, lang);
   for (const lang of Object.keys(mony.I18N_WORDS)) assert.ok(mony.I18N[lang], `${lang} has words but no strings`);
 });
 
-test("i18n: TonyMony's languages are offered by the site's picker", () => {
+test("i18n: Harmony Checker's languages are offered by the site's picker", () => {
   for (const lang of Object.keys(mony.I18N)) assert.ok(shared.LANGUAGES[lang], lang);
   assert.deepEqual(Object.keys(mony.I18N).sort(), ["es", "fr", "ru", "th", "vi", "zh"]);
 });
@@ -24,7 +24,7 @@ test("i18n: TonyMony's languages are offered by the site's picker", () => {
 test("i18n: the page's strings switch with the site's picker", () => {
   use("fr");
   assert.equal(el.innerHTML, "Vérifier mon travail");
-  use("ja");                                   // no TonyMony strings: English
+  use("ja");                                   // no Harmony Checker strings: English
   assert.equal(el.innerHTML, "Check my work");
   use("en");
   assert.equal(el.innerHTML, "Check my work");
@@ -56,7 +56,7 @@ test("i18n: every checker message is translated in every language", () => {
   use("en");
 });
 
-test("i18n: English, and languages without TonyMony strings, leave results as written", () => {
+test("i18n: English, and languages without Harmony Checker strings, leave results as written", () => {
   for (const lang of ["en", "ja", "ko"]) {
     use(lang);
     assert.equal(mony.trMsg("The Alto part is empty."), "The Alto part is empty.");

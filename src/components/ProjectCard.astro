@@ -1,10 +1,11 @@
 ---
+import Icon from "./Icon.astro";
 import { projectUrl } from "../site.js";
 const { project: p } = Astro.props;
 ---
 <a class="project-card" href={projectUrl(p.slug)}>
   <div class="project-top">
-    <div class="project-icon" aria-hidden="true">{p.icon}</div>
+    <div class="project-icon"><Icon name={p.icon} size={26} /></div>
     <div>
       <h3 data-i18n={p.i18n}>{p.name}</h3>
       <p class="project-kicker">{p.kicker}</p>

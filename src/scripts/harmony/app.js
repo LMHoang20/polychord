@@ -1,5 +1,5 @@
 /* ============================================================
-   app.js: TonyMony page wiring. Tabs, the "Check my work" panel
+   app.js: Harmony Checker page wiring. Tabs, the "Check my work" panel
    and the "Harmonize for me" panel. The page calls init(); the
    theme and language picker are the site's (shared/chrome.js).
    ============================================================ */

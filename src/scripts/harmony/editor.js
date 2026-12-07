@@ -93,9 +93,7 @@ export function createEditor(root, opts) {
   const numInput = h("input", { class: "num-input", type: "text", spellcheck: "false", autocomplete: "off", "aria-label": "Roman numeral", placeholder: "V65" });
   staffBox.append(svgHolder, numInput);
   const status = h("p", { class: "ed-status", "aria-live": "polite" });
-  const tools = h("div", { class: "ed-tools" });
-  tools.append(settings, toolbar, chips);
-  root.append(tools, staffBox, status);
+  root.append(settings, toolbar, chips, staffBox, status);
 
   /* ---------- state helpers ---------- */
   const key = () => scoreKey(score);

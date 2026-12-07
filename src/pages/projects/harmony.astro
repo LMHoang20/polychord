@@ -3,13 +3,13 @@ import Base from "../../layouts/Base.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import "../../styles/harmony.css";
 ---
-<Base title="TonyMony — SATB harmony checker" project="harmony" wide
-  description="TonyMony: write 4-part SATB harmony on a grand staff and get it checked for parallel 5ths and octaves, missing chord tones, spacing, voice crossing and more, or let it harmonize your melody or bass from your Roman numerals.">
+<Base title="Harmony Checker — SATB voice leading" project="harmony" wide
+  description="Write 4-part SATB harmony on a grand staff and get it checked for parallel 5ths and octaves, missing chord tones, spacing, voice crossing and more, or let it harmonize your melody or bass from your Roman numerals.">
   <link slot="head" rel="preload" href="/fonts/Bravura.woff2" as="font" type="font/woff2" crossorigin>
 
   <div class="hm">
-    <PageHeader icon="𝄞" title="TonyMony"
-      subtitle="Write four-part harmony and see every broken rule as you go — or give a melody or bass and let TonyMony harmonize it." />
+    <PageHeader icon="harmony" title="Harmony Checker" titleKey="harmony"
+      subtitle="Write four-part harmony and see every broken rule as you go — or give a melody or bass and have it harmonized." />
 
     <div class="tabs" role="tablist" aria-label="Sections">
       <button type="button" role="tab" id="tab-check" data-tab="check" aria-controls="panel-check" data-i18n="tabCheck">Check my work</button>
@@ -19,7 +19,7 @@ import "../../styles/harmony.css";
     <section id="panel-check" role="tabpanel" aria-labelledby="tab-check" hidden>
       <header class="intro">
         <h2 data-i18n="checkTitle">Check my 4-part harmony</h2>
-        <p data-i18n="checkIntro">Write Soprano and Alto on the treble staff and Tenor and Bass on the bass staff, add a Roman numeral under each chord, and TonyMony marks every broken rule as you go.</p>
+        <p data-i18n="checkIntro">Write Soprano and Alto on the treble staff and Tenor and Bass on the bass staff, add a Roman numeral under each chord, and every broken rule is marked as you go.</p>
       </header>
 
       <div class="card">
@@ -65,7 +65,7 @@ import "../../styles/harmony.css";
     <section id="panel-harmonize" role="tabpanel" aria-labelledby="tab-harmonize" hidden>
       <header class="intro">
         <h2 data-i18n="harmTitle">Harmonize for me</h2>
-        <p data-i18n="harmIntro">Write a melody or a bass line, choose the chords, and TonyMony writes the other three parts. You get several correct answers to compare. Leave a note's chord empty and TonyMony picks one.</p>
+        <p data-i18n="harmIntro">Write a melody or a bass line, choose the chords, and the other three parts are written for you. You get several correct answers to compare. Leave a note's chord empty and one is picked for you.</p>
       </header>
 
       <div class="card">
