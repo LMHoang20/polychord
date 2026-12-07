@@ -89,7 +89,9 @@ function createEditor(root, opts) {
   const numInput = h("input", { class: "num-input", type: "text", spellcheck: "false", autocomplete: "off", "aria-label": "Roman numeral", placeholder: "V65" });
   staffBox.append(svgHolder, numInput);
   const status = h("p", { class: "ed-status", "aria-live": "polite" });
-  root.append(settings, toolbar, chips, staffBox, status);
+  const tools = h("div", { class: "ed-tools" });
+  tools.append(settings, toolbar, chips);
+  root.append(tools, staffBox, status);
 
   /* ---------- state helpers ---------- */
   const key = () => scoreKey(score);
@@ -453,11 +455,35 @@ function createEditor(root, opts) {
       return;
     }
     if (selected) { selected = null; syncControls(); }
+    const pendingAccAtDown = pendingAcc;
     appendEvent(restMode ? { d: inputTicks(), r: true } : { d: inputTicks(), n: noteFromStep(hit.step, pendingAcc) });
+    // Keep the button down and slide: up/down changes the pitch, left/right the accidental.
+    if (!restMode) slide = { v: active, idx: score.voices[active].length - 1, sys: hit.sys.index, x0: e.clientX, acc: pendingAccAtDown, moved: false };
+  });
+
+  // Slide: left = flat (further = double flat), right = sharp (further = double sharp).
+  let slide = null;
+  const SLIDE_PX = 14;
+  window.addEventListener("mousemove", e => {
+    if (!slide || !svgHolder.firstChild) return;
+    const ev = evAt(slide.v, slide.idx), sys = layout.systems[slide.sys];
+    if (!ev || !ev.n || !sys) { slide = null; return; }
+    const dx = e.clientX - slide.x0;
+    const shift = Math.sign(dx) * Math.min(2, Math.floor(Math.abs(dx) / SLIDE_PX));
+    const step = clampStep(slide.v, stepAtY(sys, slide.v, pointIn(e).y));
+    const n = noteFromStep(step, shift || slide.acc || undefined);
+    if (n.l === ev.n.l && n.a === ev.n.a && n.o === ev.n.o) return;
+    ev.n = n;
+    slide.moved = true;
+    changed({ quiet: true });
+  });
+  window.addEventListener("mouseup", () => {
+    if (slide && slide.moved && evAt(slide.v, slide.idx)) previewChord(slide.v, slide.idx);
+    slide = null;
   });
 
   staffBox.addEventListener("mousemove", e => {
-    if (!svgHolder.firstChild) return;
+    if (!svgHolder.firstChild || slide) return;
     const p = pointIn(e), hit = hitTest(p);
     const svg = svgHolder.firstChild;
     if (!ghost || ghost.ownerSVGElement !== svg) {
