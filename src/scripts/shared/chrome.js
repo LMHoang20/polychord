@@ -18,7 +18,6 @@ export function setTheme(theme) {
   try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* private mode */ }
   const btn = document.getElementById("themeBtn");
   if (btn) {
-    btn.textContent = theme === "dark" ? "☀" : "☾";
     // The labels come from the button (the page's language), English if it has none.
     const label = theme === "dark" ? btn.dataset.toLight || "Switch to light theme" : btn.dataset.toDark || "Switch to dark theme";
     btn.setAttribute("aria-label", label);

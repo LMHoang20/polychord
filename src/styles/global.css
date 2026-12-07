@@ -267,6 +267,9 @@ code { font-family: "Space Grotesk", ui-monospace, monospace; }
 .look-btn { display: inline-grid; place-items: center; align-self: stretch; }
 .look-btn .look-plain, :root[data-look="plain"] .look-btn .look-full { display: none; }
 :root[data-look="plain"] .look-btn .look-plain { display: block; }
+.theme-toggle { display: inline-grid; place-items: center; align-self: stretch; }
+.theme-toggle .theme-to-light, :root[data-theme="dark"] .theme-toggle .theme-to-dark { display: none; }
+:root[data-theme="dark"] .theme-toggle .theme-to-light { display: block; }
 
 /* ---------- Footer ---------- */
 .foot {

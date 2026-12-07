@@ -38,6 +38,8 @@ const current = project && find(project);
     <button type="button" id="lookBtn" class="theme-btn look-btn" aria-pressed="false" aria-label={t("plainLook")} title={t("plainLookTip")}>
       <Icon name="sparkle" size={16} class="look-full" /><Icon name="sparkleOff" size={16} class="look-plain" />
     </button>
-    <button type="button" id="themeBtn" class="theme-btn" aria-label={t("toDark")} data-to-light={t("toLight")} data-to-dark={t("toDark")}>☾</button>
+    <button type="button" id="themeBtn" class="theme-btn theme-toggle" aria-label={t("toDark")} data-to-light={t("toLight")} data-to-dark={t("toDark")}>
+      <Icon name="moon" size={16} class="theme-to-dark" /><Icon name="sun" size={16} class="theme-to-light" />
+    </button>
   </div>
 </nav>
