@@ -1,0 +1,71 @@
+---
+import { languagePaths } from "../../../i18n/languages.js";
+export const getStaticPaths = languagePaths;
+import Base from "../../../layouts/Base.astro";
+import PageHeader from "../../../components/PageHeader.astro";
+import Icon from "../../../components/Icon.astro";
+import InstrumentSelect from "../../../components/InstrumentSelect.astro";
+import "../../../styles/jazz.css";
+import { pageI18n } from "../../../i18n/index.js";
+const { t } = pageI18n(Astro, ["site", "modulation"]);
+---
+<Base title={t("modTitle")} project="modulation" strings={["modulation"]}>
+
+  <PageHeader icon="modulation" title={t("modTitle")} subtitle={t("modSub")} />
+
+  <section class="panel">
+    <h2>{t("exercise")}</h2>
+    <p class="hint" set:html={t("modHint")} />
+    <div class="options-row">
+      <div>
+        <label for="optKeys">{t("keys")}</label>
+        <select id="optKeys">
+          <option value="random">{t("keysRandom")}</option>
+          <option value="2">{t("keys2")}</option>
+          <option value="3">{t("keys3")}</option>
+        </select>
+      </div>
+      <div>
+        <label for="optMode">{t("mode")}</label>
+        <select id="optMode">
+          <option value="chords" selected>{t("onlyChords")}</option>
+          <option value="melody">{t("withMelody")}</option>
+        </select>
+      </div>
+      <div>
+        <label for="optTempo">{t("tempo")}</label>
+        <select id="optTempo">
+          <option value="1.25">{t("slow")}</option>
+          <option value="0.85" selected>{t("normal")}</option>
+          <option value="0.6">{t("fast")}</option>
+        </select>
+      </div>
+      <div>
+        <label for="optInstrument">{t("instrument")}</label>
+        <InstrumentSelect />
+      </div>
+    </div>
+    <div class="actions-row">
+      <button class="btn btn-primary" data-click="newExercise"><Icon name="dice" size={18} />{t("newEx")}</button>
+      <button class="btn btn-teal" data-click="playExercise"><Icon name="play" size={16} class="icon-solid" />{t("play")}</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>{t("transcription")}</h2>
+    <p class="hint" set:html={t("transHint")} />
+    <div id="slots" class="slots"></div>
+    <div class="actions-row">
+      <button class="btn btn-primary" data-click="checkAnswers">{t("check")}</button>
+      <button class="btn btn-ghost" data-click="revealAnswers">{t("reveal")}</button>
+    </div>
+    <div id="score" class="score"></div>
+    <div id="tally" class="score">{t("tally").replace("$1", "0").replace("$2", "0")}</div>
+    <div id="keyplan" class="keyplan"></div>
+  </section>
+
+  <script>
+    import { init } from "../../../scripts/jazz/modulation.js";
+    init();
+  </script>
+</Base>

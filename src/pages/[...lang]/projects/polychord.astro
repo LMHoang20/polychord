@@ -1,0 +1,75 @@
+---
+import { languagePaths } from "../../../i18n/languages.js";
+export const getStaticPaths = languagePaths;
+import Base from "../../../layouts/Base.astro";
+import PageHeader from "../../../components/PageHeader.astro";
+import Icon from "../../../components/Icon.astro";
+import { pageI18n } from "../../../i18n/index.js";
+const { t } = pageI18n(Astro);
+import InstrumentSelect from "../../../components/InstrumentSelect.astro";
+import "../../../styles/jazz.css";
+---
+<Base title={t("poly")} project="polychord">
+
+  <PageHeader icon="piano" title={t("poly")}
+    subtitle={t("polySub")} />
+
+  <div class="pc-layout">
+    <section class="panel pc-input">
+      <div class="segmented" role="tablist" aria-label="What you're typing">
+        <button role="tab" id="tab-chords" aria-controls="mode-chords" aria-selected="true" data-click="setMode" data-mode="chords">Two chords</button>
+        <button role="tab" id="tab-notes" aria-controls="mode-notes" aria-selected="false" tabindex="-1" data-click="setMode" data-mode="notes">Notes</button>
+        <button role="tab" id="tab-name" aria-controls="mode-name" aria-selected="false" tabindex="-1" data-click="setMode" data-mode="name">Chord name</button>
+      </div>
+
+      <div id="mode-chords" class="pc-mode" role="tabpanel" aria-labelledby="tab-chords">
+        <div class="poly-stack">
+          <label for="upper">Upper chord</label>
+          <div class="input-row">
+            <input id="upper" value="D" autocomplete="off" spellcheck="false">
+            <button class="play-btn" data-click="playUpper" title="Play the upper chord" aria-label="Play the upper chord"><Icon name="play" size={18} class="icon-solid" /></button>
+          </div>
+          <div class="poly-line" aria-hidden="true"></div>
+          <label for="lower">Lower chord</label>
+          <div class="input-row">
+            <input id="lower" value="C7" autocomplete="off" spellcheck="false">
+            <button class="play-btn" data-click="playLower" title="Play the lower chord" aria-label="Play the lower chord"><Icon name="play" size={18} class="icon-solid" /></button>
+          </div>
+        </div>
+        <p class="hint pc-help">A root (A–G, # or b) and a quality: m, dim, aug, 7, maj7, m7, m7b5, dim7, sus2, sus4, mMaj7.</p>
+      </div>
+
+      <div id="mode-notes" class="pc-mode" role="tabpanel" aria-labelledby="tab-notes" hidden>
+        <label for="notes">Notes</label>
+        <input id="notes" placeholder="C E G Bb D F#" autocomplete="off" spellcheck="false">
+        <p class="hint pc-help">Separated by spaces. The first note is the root.</p>
+      </div>
+
+      <div id="mode-name" class="pc-mode" role="tabpanel" aria-labelledby="tab-name" hidden>
+        <label for="chordName">Chord name</label>
+        <input id="chordName" list="nameList" placeholder="Cmaj13(#11)" autocomplete="off" spellcheck="false">
+        <datalist id="nameList"></datalist>
+        <p class="hint pc-help">Any chord symbol: Cmaj7, G13, F7(b9,#11), Dm9, Bbmaj7#11, C7alt…</p>
+      </div>
+
+      <p id="inputMsg" class="validation-msg" role="alert" hidden></p>
+
+      <div class="pc-play-row">
+        <div class="pc-instrument">
+          <label for="optInstrument">Instrument</label>
+          <InstrumentSelect />
+        </div>
+        <button class="btn btn-teal" data-click="playCurrent"><Icon name="play" size={16} class="icon-solid" />Play</button>
+      </div>
+    </section>
+
+    <section class="panel pc-reading" id="reading" aria-live="polite"></section>
+  </div>
+
+  <div id="result"></div>
+
+  <script>
+    import { init } from "../../../scripts/jazz/polychord.js";
+    init();
+  </script>
+</Base>

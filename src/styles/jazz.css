@@ -1,0 +1,142 @@
+/* ============================================================
+   jazz.css — Polychord, Modulation, Multinotes and Randomizer.
+   Colours come from the tokens in global.css.
+   ============================================================ */
+
+/* ---------- Polychord: input on the left, the reading on the right ---------- */
+.pc-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: stretch; margin-bottom: 20px; }
+.pc-layout.stale .pc-reading, .pc-layout.stale ~ #result { opacity: .45; transition: opacity .2s; }
+.pc-input .segmented { margin-bottom: 18px; }
+.pc-mode { min-height: 236px; }
+.pc-help { margin: 10px 0 0; font-size: 13px; }
+.input-row { display: flex; gap: 10px; }
+.input-row input { flex: 1; min-width: 0; }
+
+/* Upper over lower, like a fraction */
+.poly-stack label { margin-top: 0; }
+.poly-line { height: 2px; margin: 16px 0 14px; border-radius: 2px; background: var(--fill-accent-x); opacity: .7; }
+
+.pc-play-row { display: flex; align-items: flex-end; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+.pc-instrument { flex: 1; min-width: 160px; }
+.pc-play-row .btn { flex: 0 0 auto; }
+
+.validation-msg {
+  margin: 14px 0 0; padding: 11px 15px; border-radius: 11px;
+  font-size: 14px; color: var(--err);
+  background: var(--err-soft); border: 1px solid var(--err);
+}
+
+.pc-reading {
+  border-color: var(--play-line);
+  background: linear-gradient(135deg, var(--play-soft), var(--accent-soft)), var(--panel);
+  display: flex; flex-direction: column; gap: 16px;
+}
+:root[data-look="plain"] .pc-reading { background: var(--panel); }
+.pc-reading h2 { margin-bottom: 0; }
+.pc-reading h2::before { background: var(--play-strong); }
+.pc-name { font: 700 clamp(30px, 4.4vw, 44px)/1.1 "Space Grotesk", sans-serif; color: var(--text-strong); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.pc-poly { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.pc-poly .hint { margin: 6px 0 0; }
+.poly-frac { display: inline-flex; flex-direction: column; align-items: center; font: 600 22px/1.25 "Space Grotesk", sans-serif; color: var(--text-strong); }
+.poly-frac span:first-child { padding: 0 10px 4px; border-bottom: 2px solid var(--accent); }
+.poly-frac span:last-child { padding-top: 4px; }
+
+/* Results */
+#result { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+#result .span-2 { grid-column: 1 / -1; }
+#result .card { animation: rise .42s cubic-bezier(.21, 1.02, .73, 1) both; }
+.v-big { font-family: "Space Grotesk", sans-serif; font-size: 20px; }
+.pcs {
+  font: 18px "Space Grotesk", monospace; color: var(--text-info);
+  background: var(--cyan-soft); border: 1px solid var(--cyan-line);
+  padding: 12px 18px; border-radius: 11px; display: inline-block;
+}
+.scale { font: 600 24px "Space Grotesk", sans-serif; color: var(--text-strong); }
+.chord-name { font-weight: 600; color: var(--text-strong); font-family: "Space Grotesk", sans-serif; }
+.best {
+  margin-left: 8px; font-size: 11px; padding: 3px 9px; border-radius: 999px;
+  background: var(--fill-accent); color: var(--text-on-accent);
+  font-weight: 600; vertical-align: middle;
+}
+.score-cell { display: flex; align-items: center; gap: 10px; min-width: 150px; }
+.score-bar { flex: 1; height: 8px; border-radius: 999px; background: var(--tint-2); overflow: hidden; }
+.score-fill { height: 100%; border-radius: 999px; background: var(--fill-accent-x); }
+.score-num { font-variant-numeric: tabular-nums; color: var(--text-secondary); font-size: 14px; min-width: 30px; text-align: right; }
+.intervals { font-family: "Space Grotesk", monospace; color: var(--text-accent); letter-spacing: .02em; }
+
+/* ---------- Modulation and Multinotes ---------- */
+
+.slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+.slot {
+  background: var(--tint-1); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.slot-head { display: flex; align-items: center; justify-content: space-between; }
+.slot-num { font: 600 13px "Space Grotesk", sans-serif; color: var(--text-secondary); }
+.slot-play { width: 38px; height: 34px; }
+.slot-input { text-align: center; font-family: "Space Grotesk", sans-serif; font-size: 18px; padding: 12px 10px; }
+.slot-mark { min-height: 18px; display: flex; justify-content: center; text-align: center; font: 600 13px "Space Grotesk", sans-serif; }
+.slot-mark.ok { color: var(--ok); }
+.slot-mark.no { color: var(--err); }
+.slot-mark.reveal { color: var(--text-accent); }
+.slot.correct { border-color: var(--play-line); box-shadow: 0 0 0 3px var(--play-soft); }
+.slot.wrong { border-color: var(--err); box-shadow: 0 0 0 3px var(--err-soft); }
+.slot.revealed { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.score {
+  font: 600 22px "Space Grotesk", sans-serif;
+  color: var(--text-strong); margin-top: 18px; min-height: 10px;
+}
+.score-perfect { color: var(--ok); }
+.keyplan { margin-top: 10px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.keyplan .k { color: var(--text-secondary); font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
+.keyplan .v { font: 600 16px "Space Grotesk", sans-serif; color: var(--text-strong); }
+
+/* ---------- Randomizer ---------- */
+.rnd-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.rnd-head h2 { margin: 0; }
+.rnd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.rnd-card {
+  background: var(--tint-1); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px; text-align: center; min-height: 150px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+  transition: transform .15s, border-color .15s;
+}
+.rnd-card:hover { transform: translateY(-2px); border-color: var(--accent-line); }
+.rnd-name {
+  font: 600 13px "Space Grotesk", sans-serif;
+  color: var(--text-secondary); text-transform: uppercase; letter-spacing: .08em;
+}
+.rnd-value {
+  font: 700 30px/1.2 "Space Grotesk", sans-serif;
+  background: var(--title);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  word-break: break-word;
+}
+.rnd-roll { width: 100%; }
+.rnd-config { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; position: relative; }
+.rnd-config label { margin-top: 12px; }
+.rnd-config label:first-of-type { margin-top: 0; }
+/* Min/Max and Words share one cell; the hidden Min/Max sets the height of Words. */
+.rnd-fields { display: grid; margin-top: 12px; }
+.rnd-fields > * { grid-area: 1 / 1; }
+.rnd-ghost { visibility: hidden; }
+.rnd-words { display: flex; flex-direction: column; min-height: 0; }
+.rnd-words textarea { flex: 1; min-height: 0; }
+.rnd-del {
+  position: absolute; top: 10px; right: 12px; background: none; border: none;
+  font-size: 20px; line-height: 1; color: var(--text-secondary); cursor: pointer; padding: 4px;
+  transition: color .15s;
+}
+.rnd-del:hover { color: var(--err); }
+@media (pointer: coarse) {
+  .rnd-del { top: 2px; right: 4px; padding: 10px 12px; }
+}
+
+@media (max-width: 780px) {
+  .pc-layout { grid-template-columns: minmax(0, 1fr); }
+  .pc-mode { min-height: 0; }
+  #result { grid-template-columns: minmax(0, 1fr); }
+  .slots { grid-template-columns: repeat(2, 1fr); }
+}

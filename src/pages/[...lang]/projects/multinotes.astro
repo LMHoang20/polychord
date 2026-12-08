@@ -1,0 +1,55 @@
+---
+import { languagePaths } from "../../../i18n/languages.js";
+export const getStaticPaths = languagePaths;
+import Base from "../../../layouts/Base.astro";
+import PageHeader from "../../../components/PageHeader.astro";
+import Icon from "../../../components/Icon.astro";
+import { pageI18n } from "../../../i18n/index.js";
+const { t } = pageI18n(Astro);
+import InstrumentSelect from "../../../components/InstrumentSelect.astro";
+import "../../../styles/jazz.css";
+---
+<Base title={t("multi")} project="multinotes">
+
+  <PageHeader icon="multinotes" title={t("multi")}
+    subtitle={t("multiSub")} />
+
+  <section class="panel">
+    <h2>Exercise</h2>
+    <p class="hint">Random notes between C3 and C6 play together. Press <b>New Exercise</b> to listen (browsers need a click to start audio).</p>
+    <div class="options-row">
+      <div>
+        <label for="optCount">Number of notes</label>
+        <select id="optCount">
+          <option value="random">Random (1–10)</option>
+          {[2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => <option value={n}>{n} notes</option>)}
+        </select>
+      </div>
+      <div>
+        <label for="optInstrument">Instrument</label>
+        <InstrumentSelect multi />
+      </div>
+    </div>
+    <div class="actions-row">
+      <button class="btn btn-primary" data-click="newExercise"><Icon name="dice" size={18} />New Exercise</button>
+      <button class="btn btn-teal" data-click="playExercise"><Icon name="play" size={16} class="icon-solid" />Play</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Your Answer</h2>
+    <p class="hint">Octave doesn't matter: if C4 and C5 play together, enter <b>2</b> under C. Leave a note empty (or 0) if you don't hear it. Press Enter to move to the next note.</p>
+    <div id="slots" class="slots"></div>
+    <div class="actions-row">
+      <button class="btn btn-primary" data-click="checkAnswers">Check Answers</button>
+      <button class="btn btn-ghost" data-click="revealAnswers">Reveal</button>
+    </div>
+    <div id="score" class="score"></div>
+    <div id="tally" class="score">0 / 0 questions correct</div>
+  </section>
+
+  <script>
+    import { init } from "../../../scripts/jazz/multinotes.js";
+    init();
+  </script>
+</Base>

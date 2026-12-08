@@ -1,0 +1,110 @@
+---
+import { languagePaths } from "../../../i18n/languages.js";
+export const getStaticPaths = languagePaths;
+import Base from "../../../layouts/Base.astro";
+import PageHeader from "../../../components/PageHeader.astro";
+import Icon from "../../../components/Icon.astro";
+import { pageI18n } from "../../../i18n/index.js";
+const { t } = pageI18n(Astro);
+import { FINGER_COLORS } from "../../../scripts/tabs/guitar.js";
+import "../../../styles/tabs.css";
+---
+<Base title={t("tabs")} project="tabs" wide bodyClass="tp-page">
+
+  <PageHeader icon="guitar" title={t("tabs")}
+    subtitle={t("tabsSub")} />
+
+  <section class="panel tp-open">
+    <button class="btn btn-primary" id="openBtn">Open MusicXML…</button>
+    <input type="file" id="srcFile" hidden accept=".musicxml,.xml,.mxl,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml">
+    <span class="tp-examples">Examples:
+      <button class="chip" data-example="etude">Étude in E minor</button>
+      <button class="chip" data-example="ode">Ode to Joy</button>
+    </span>
+    <p class="hint tp-open-hint">.musicxml, .xml or .mxl, exported from MuseScore, Guitar Pro, TuxGuitar, Sibelius, Finale or Dorico.<span class="tp-drop-tip"> You can also drop a file anywhere on the page.</span></p>
+    <p id="loadStatus" class="tp-status" role="status"></p>
+  </section>
+
+  <section class="panel" id="player">
+    <div class="tp-head">
+      <div>
+        <h2 id="songTitle">Nothing loaded yet</h2>
+        <p class="hint tp-meta" id="songMeta">Load a file or an example above.</p>
+      </div>
+      <button class="btn btn-ghost btn-small" id="downloadBtn">Download MusicXML</button>
+    </div>
+
+    <div class="options-row tp-options">
+      <div id="partField" hidden>
+        <label for="optPart">Part</label>
+        <select id="optPart"></select>
+      </div>
+      <div>
+        <label for="optTuning">Tuning</label>
+        <select id="optTuning"></select>
+      </div>
+      <div>
+        <label for="optCapo">Capo</label>
+        <select id="optCapo"></select>
+      </div>
+      <div>
+        <label for="optTempo">Tempo (♩ per minute)</label>
+        <input type="number" id="optTempo" min="20" max="300" value="90">
+      </div>
+      <div>
+        <label for="optOctave">Octave</label>
+        <select id="optOctave">
+          <option value="auto">Auto</option>
+          <option value="0">As written</option>
+          <option value="-12">An octave lower</option>
+          <option value="12">An octave higher</option>
+        </select>
+      </div>
+    </div>
+    <label class="tp-check"><input type="checkbox" id="optFileFrets" checked> Use the file's own tab (string and fret) when it has one</label>
+    <ul id="warnings" class="tp-warnings"></ul>
+
+    <div class="tp-guitar-wrap"><canvas id="guitar" aria-label="Animated guitar neck"></canvas></div>
+    <p class="hint tp-legend">
+      {["index", "middle", "ring", "little finger"].map((name, i) => <><span class="tp-key" style={`background:${FINGER_COLORS[i + 1]}`}>{i + 1}</span> {name} </>)}
+      <span class="tp-key" style={`background:${FINGER_COLORS[0]};color:#04232a`}>0</span> open string
+      · right hand <b>p</b> thumb, <b>i</b> index, <b>m</b> middle, <b>a</b> ring
+    </p>
+
+    <div class="tp-tab" id="tabView"></div>
+    <p class="hint tp-tab-hint">Click a note to jump there, Shift-click a bar to loop it. Keys: <b>Space</b> play/pause, <b>← →</b> step note by note.</p>
+  </section>
+
+  <script>
+    import { init } from "../../../scripts/tabs/player.js";
+    init();
+  </script>
+
+  <Fragment slot="after">
+<div class="tp-transport" role="toolbar" aria-label="Playback">
+  <div class="tp-transport-inner">
+    <button class="tp-btn" id="prevBtn" aria-label="Previous note"><Icon name="skipBack" size={18} class="icon-solid" /></button>
+    <button class="tp-btn tp-play" id="playBtn" aria-label="Play"><Icon name="play" size={20} class="icon-solid" /></button>
+    <button class="tp-btn" id="stopBtn" aria-label="Back to start"><Icon name="stop" size={16} class="icon-solid" /></button>
+    <button class="tp-btn" id="nextBtn" aria-label="Next note"><Icon name="skipForward" size={18} class="icon-solid" /></button>
+    <div class="tp-seek">
+      <input type="range" id="seekBar" min="0" max="1000" value="0" aria-label="Position">
+      <span id="posLabel" class="tp-pos">Bar 1/1 · 0:00 / 0:00</span>
+    </div>
+    <label class="tp-inline">Speed
+      <select id="optSpeed">
+        <option value="0.5">50%</option>
+        <option value="0.6">60%</option>
+        <option value="0.75">75%</option>
+        <option value="0.9">90%</option>
+        <option value="1" selected>100%</option>
+        <option value="1.25">125%</option>
+      </select>
+    </label>
+    <label class="tp-inline"><input type="checkbox" id="optLoop"> Loop</label>
+    <span id="loopBars" class="tp-inline tp-loop off">bars <input type="number" id="loopFrom" min="1" value="1" aria-label="Loop from bar"> to <input type="number" id="loopTo" min="1" value="1" aria-label="Loop to bar"></span>
+    <label class="tp-inline"><input type="checkbox" id="optMetro"> Click</label>
+  </div>
+</div>
+  </Fragment>
+</Base>

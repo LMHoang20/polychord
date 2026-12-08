@@ -1,0 +1,19 @@
+---
+import Icon from "./Icon.astro";
+import { projectUrl } from "../site.js";
+import { pageI18n } from "../i18n/index.js";
+const { project: p } = Astro.props;
+const { t, url } = pageI18n(Astro);
+---
+<a class="project-card" href={url(projectUrl(p.slug))}>
+  <div class="project-top">
+    <div class="project-icon"><Icon name={p.icon} size={26} /></div>
+    <div>
+      <h3>{t(p.i18n)}</h3>
+      <p class="project-kicker">{t(`${p.i18n}Kicker`)}</p>
+    </div>
+  </div>
+  <p>{t(`${p.i18n}Blurb`)}</p>
+  <ul class="project-tags">{p.tags.map(tag => <li>{t(tag)}</li>)}</ul>
+  <span class="project-go">{t("open")} &rarr;</span>
+</a>
