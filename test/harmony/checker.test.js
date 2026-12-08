@@ -54,15 +54,19 @@ test("altered extensions and the 13th can't be left out; letter symbols are chec
   assert.ok(!check({ S: "G4", A: "E4", T: "C4", B: "C3", numerals: ["C"] }).issues.some(i => i.rule === "numeral"));
 });
 
-test("extended chords: only root, 3rd and 7th are required; 3rd rises a half step, 7th falls a whole step", () => {
-  // V9 with no 5th or 13th is complete; B→C is fine, but F→E is only a half step
+test("extended chords: only root, 3rd and 7th are required; 3rd rises a half step, 7th falls by step", () => {
+  // V9 with no 5th or 13th is complete; B→C and F→E (a half step, as in any V7–I) both resolve
   const r = check({ S: "A4 G4", A: "F4 E4", T: "B3 C4", B: "G2 C3", numerals: ["V9", "I"] });
   assert.ok(!r.issues.some(i => i.rule === "missing"));
-  assert.ok(r.issues.some(i => i.rule === "resolution" && /7th of V9.*whole step/.test(i.msg)));
-  assert.ok(!r.issues.some(i => i.rule === "resolution" && /3rd/.test(i.msg)));
+  assert.ok(!r.issues.some(i => i.rule === "resolution"));
+  const up = check({ S: "A4 G4", A: "F4 G4", T: "B3 C4", B: "G2 C3", numerals: ["V9", "I"] });
+  assert.ok(up.issues.some(i => i.rule === "resolution" && /7th of V9.*down by step/.test(i.msg)));
   const r2 = check({ S: "A4 G4", A: "F4 D4", T: "B3 D4", B: "G2 C3", numerals: ["V9", "I"] });
   assert.ok(r2.issues.some(i => i.rule === "resolution" && /3rd of V9.*half step/.test(i.msg)));
   assert.ok(check({ S: "A4", A: "F4", T: "D4", B: "G2", numerals: ["V9"] }).issues.some(i => i.rule === "missing" && /3rd/.test(i.msg)));
+  // Only a dominant's 3rd must rise: ii9's 3rd (F) can stay as V7's 7th
+  const ii9 = check({ S: "E5 D5", A: "C5 B4", T: "F4 F4", B: "D3 G2", numerals: ["ii9", "V7"] });
+  assert.ok(!ii9.issues.some(i => i.rule === "resolution"));
 });
 
 test("doubling: no doubled leading tone or 7th", () => {
