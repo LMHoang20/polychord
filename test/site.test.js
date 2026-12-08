@@ -60,7 +60,8 @@ test("site: the old TonyMony site sends every address to the Harmony Checker", (
   assert.equal(cfg.outputDirectory, "public");
   assert.deepEqual(cfg.redirects, [{ source: "/(.*)", destination: `${SITE.url}/projects/harmony`, permanent: true }]);
   assert.match(read("tonymony/public/index.html"), new RegExp(`url=${SITE.url}/projects/harmony`));
-  assert.match(read(".vercelignore"), /^tonymony\/$/m);
+  // .vercelignore applies to the TonyMony project too: ignoring its folder deploys nothing (404s).
+  assert.doesNotMatch(read(".vercelignore"), /^\/?tonymony\/?\s*$/m);
 });
 
 test("site: assets the pages point at exist", () => {
