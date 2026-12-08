@@ -4,5 +4,6 @@ private/
 test/
 .github/
 *.md
-# The old TonyMony site: its own Vercel project (Root Directory: tonymony), now only a redirect
-tonymony/
+# Don't list tonymony/ here: Vercel applies this file to every project built
+# from the repo, and the TonyMony project (Root Directory: tonymony) would
+# then deploy an empty folder (404s, no redirect).
