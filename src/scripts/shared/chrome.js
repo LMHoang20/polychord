@@ -24,7 +24,7 @@ export function setTheme(theme) {
     btn.title = btn.getAttribute("aria-label");
   }
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = theme === "dark" ? "#0b0a1a" : "#f4f4ec";
+  if (meta) meta.content = theme === "dark" ? "#0b0a1a" : "#f6f4ef";
   document.dispatchEvent(new CustomEvent("themechange", { detail: theme }));
 }
 
