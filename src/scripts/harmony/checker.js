@@ -243,9 +243,8 @@ export function checkMotion(p, s, prevChord, chord, add) {
     const t = findTone(prevChord, a);
     if (!t) return;
     const d = noteMidi(b) - noteMidi(a), steps = noteStep(b) - noteStep(a);
-    if (prevChord.extended && t.role === "7" && !(steps === -1 && d === -2)) {
-      add("warn", "resolution", s.tick, `${vn(v)}: the 7th of ${p.numeral.text} (${nn(a)}) should resolve down a whole step.`, marks([v]));
-    } else if (prevChord.extended && t.role === "3" && !(steps === 1 && d === 1)) {
+    if (prevChord.extended && t.role === "3" && t.lt && !(steps === 1 && d === 1)) {
+      // Only a dominant's 3rd (the leading tone) has to rise; in ii9 or IVM9 it moves freely.
       add("warn", "resolution", s.tick, `${vn(v)}: the 3rd of ${p.numeral.text} (${nn(a)}) should resolve up a half step.`, marks([v]));
     } else if (t.role === "7" && !(steps === -1 || d === 0)) {
       add("warn", "resolution", s.tick, `${vn(v)}: the 7th of ${p.numeral.text} (${nn(a)}) should resolve down by step.`, marks([v]));

@@ -156,8 +156,7 @@ export function transitionCost(p, q, given) {
       const t = findTone(pc, p.notes[i]);
       if (!t) continue;
       const steps = q.step[i] - p.step[i];
-      if (pc.extended && t.role === "7" && !(steps === -1 && d[i] === -2)) cost += 8;
-      else if (pc.extended && t.role === "3" && !(steps === 1 && d[i] === 1)) cost += 8;
+      if (pc.extended && t.role === "3" && t.lt && !(steps === 1 && d[i] === 1)) cost += 8;
       else if (t.role === "7" && !(steps === -1 || d[i] === 0)) cost += 8;
       else if (t.lt && (i === 0 || i === 3) && findTone(qc, tonic) && !(steps === 1 && samePc(q.notes[i], tonic))) cost += 8;
       else if (t.role === "b6" && d[i] !== -1) cost += 8;
