@@ -102,7 +102,7 @@ vercel --prod   # production
 
 ## Change requests
 
-Not a coder? Open an issue describing what you'd like (the *Change request* form helps, but a plain issue works too, e.g. from the mobile app). If you're on the maintainer's list, a bot replies within a few minutes with a pull request and a preview link; comment `/bot <what to change>` on that pull request to revise it. A maintainer still reviews and merges every change.
+Not a coder? Open an issue describing what you'd like (the *Change request* form helps, but a plain issue works too, e.g. from the mobile app).
 
 ## Contributing
 

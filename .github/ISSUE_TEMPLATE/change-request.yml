@@ -6,7 +6,6 @@ body:
     attributes:
       value: |
         Describe what you'd like in plain words. Screenshots help.
-        If you're on the bot's list, it replies here within a few minutes with a preview of the change.
   - type: textarea
     id: what
     attributes:
